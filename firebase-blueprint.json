@@ -1,0 +1,654 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated warehouse staff profile with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["MANAGER", "OPERATOR"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Reference": {
+      "title": "Reference",
+      "description": "Configurable industrial product reference.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "name", "active", "warehouseId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ReferenceCounter": {
+      "title": "ReferenceCounter",
+      "description": "Per-reference atomic sequence counter and optimistic concurrency lock for sequential Bottle ID generation, Strict FEFO serialization, and Manager stock corrections.",
+      "type": "object",
+      "properties": {
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "lastSequence": {
+          "type": "integer",
+          "description": "Highest permanently assigned sequential integer for this reference (1 -> A-1, 100 -> A-100, 101 -> B-1)."
+        },
+        "version": {
+          "type": "integer",
+          "description": "Strictly monotonic transaction version incremented on every incoming, consumption, edit, void, or correction commit."
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["referenceId", "lastSequence", "version", "warehouseId", "updatedAt"]
+    },
+    "Bottle": {
+      "title": "Bottle",
+      "description": "Individual physical bottle record with permanent per-reference Bottle ID (A-1..A-100, B-1..B-100) and complete lifecycle traceability.",
+      "type": "object",
+      "properties": {
+        "bottleId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Z]+-[1-9][0-9]*$",
+          "description": "Permanent sequential identifier per reference (e.g., A-1, A-100, B-1)."
+        },
+        "sequenceNumber": {
+          "type": "integer",
+          "description": "Immutable 1-based monotonic sequence integer matching bottleId."
+        },
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "referenceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "receivingDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "productionDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "expirationDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "expirationTimestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "incomingMovementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "outgoingMovementId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "outgoingDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "operatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "operatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "consumedByOperatorId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "consumedByOperatorName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["IN_STOCK", "CONSUMED", "EXPIRED", "BLOCKED", "VOIDED"]
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bottleId",
+        "sequenceNumber",
+        "referenceId",
+        "referenceName",
+        "receivingDate",
+        "productionDate",
+        "expirationDate",
+        "expirationTimestamp",
+        "incomingMovementId",
+        "outgoingMovementId",
+        "outgoingDate",
+        "operatorId",
+        "operatorName",
+        "consumedByOperatorId",
+        "consumedByOperatorName",
+        "status",
+        "warehouseId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockAudit": {
+      "title": "StockAudit",
+      "description": "Immutable Manager-only audit and stock adjustment record capturing bottle edits, void operations, and controlled stock corrections.",
+      "type": "object",
+      "properties": {
+        "auditCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["EDIT_BOTTLE", "VOID_BOTTLE", "STOCK_CORRECTION"]
+        },
+        "correctionSubType": {
+          "type": "string",
+          "enum": [
+            "DATE_CORRECTION",
+            "REFERENCE_TRANSFER",
+            "VOID_ADJUSTMENT",
+            "CONSUMPTION_REVERSAL",
+            "BLOCK_ADJUSTMENT",
+            "UNBLOCK_ADJUSTMENT"
+          ]
+        },
+        "bottleDocId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 148,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "bottleId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Z]+-[1-9][0-9]*$"
+        },
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "referenceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "previousValues": {
+          "type": "object",
+          "description": "Snapshot of bottle state prior to Manager edit, void, or correction."
+        },
+        "newValues": {
+          "type": "object",
+          "description": "Snapshot of bottle state after Manager edit, void, or correction."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "managerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "managerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "auditCode",
+        "actionType",
+        "correctionSubType",
+        "bottleDocId",
+        "bottleId",
+        "referenceId",
+        "referenceName",
+        "previousValues",
+        "newValues",
+        "reason",
+        "managerId",
+        "managerName",
+        "warehouseId",
+        "createdAt"
+      ]
+    },
+    "StockAdjustment": {
+      "title": "StockAdjustment",
+      "description": "Immutable Manager-only stock quantity adjustment audit record reconciling physical warehouse bottle counts with individual bottle records.",
+      "type": "object",
+      "properties": {
+        "adjustmentCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "referenceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["INCREASE", "DECREASE"]
+        },
+        "previousQuantity": {
+          "type": "integer"
+        },
+        "newQuantity": {
+          "type": "integer"
+        },
+        "quantityDifference": {
+          "type": "integer"
+        },
+        "affectedCount": {
+          "type": "integer"
+        },
+        "affectedBottleIds": {
+          "type": "array",
+          "description": "Bounded list (1..150) of exact individual Bottle IDs created or voided by this adjustment."
+        },
+        "previousValues": {
+          "type": "object",
+          "description": "Before-adjustment available quantity and counter state."
+        },
+        "newValues": {
+          "type": "object",
+          "description": "After-adjustment available quantity and counter state."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "managerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "managerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "adjustmentCode",
+        "referenceId",
+        "referenceName",
+        "direction",
+        "previousQuantity",
+        "newQuantity",
+        "quantityDifference",
+        "affectedCount",
+        "affectedBottleIds",
+        "previousValues",
+        "newValues",
+        "reason",
+        "managerId",
+        "managerName",
+        "warehouseId",
+        "createdAt"
+      ]
+    },
+    "Batch": {
+      "title": "Batch",
+      "description": "Legacy batch-level stock record retained read-only for historical continuity.",
+      "type": "object",
+      "properties": {
+        "batchCode": { "type": "string", "minLength": 4, "maxLength": 48, "pattern": "^[A-Z0-9-]+$" },
+        "referenceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "referenceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "receivedQty": { "type": "integer" },
+        "remainingQty": { "type": "integer" },
+        "receivingDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "productionDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expirationDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expirationTimestamp": { "type": "string", "format": "date-time" },
+        "operatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "operatorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["ACTIVE", "DEPLETED"] },
+        "lastMovementId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "warehouseId": { "type": "string", "enum": ["main"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "batchCode", "referenceId", "referenceName", "receivedQty", "remainingQty",
+        "receivingDate", "productionDate", "expirationDate", "expirationTimestamp",
+        "operatorId", "operatorName", "status", "lastMovementId", "warehouseId",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Movement": {
+      "title": "Movement",
+      "description": "Immutable audit ledger entry for every individual bottle incoming or outgoing (consumption) movement.",
+      "type": "object",
+      "properties": {
+        "movementCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["INCOMING", "OUTGOING", "ADJUSTMENT_IN", "ADJUSTMENT_OUT"]
+        },
+        "referenceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "referenceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "bottleDocId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 148,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "bottleId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[A-Z]+-[1-9][0-9]*$"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Always 1 for individual bottle movements."
+        },
+        "movementDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "operatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "operatorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "warehouseId": {
+          "type": "string",
+          "enum": ["main"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "movementCode",
+        "type",
+        "referenceId",
+        "referenceName",
+        "bottleDocId",
+        "bottleId",
+        "quantity",
+        "movementDate",
+        "operatorId",
+        "operatorName",
+        "warehouseId",
+        "createdAt"
+      ]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Server-written history of scheduled expiration alert emails.",
+      "type": "object",
+      "properties": {
+        "dedupeKey": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "batchId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "batchCode": { "type": "string", "minLength": 4, "maxLength": 48 },
+        "referenceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referenceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "remainingQty": { "type": "integer" },
+        "expirationDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "daysRemaining": { "type": "integer" },
+        "thresholdType": { "type": "string", "enum": ["NEAR_EXPIRATION", "EXPIRED"] },
+        "thresholdDays": { "type": "integer" },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "status": { "type": "string", "enum": ["SENT", "FAILED"] },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "warehouseId": { "type": "string", "enum": ["main"] },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "dedupeKey", "batchId", "batchCode", "referenceId", "referenceName",
+        "remainingQty", "expirationDate", "daysRemaining", "thresholdType",
+        "thresholdDays", "recipientEmail", "status", "errorMessage", "warehouseId", "sentAt"
+      ]
+    },
+    "ThresholdSetting": {
+      "title": "ThresholdSetting",
+      "description": "Warehouse expiration warning threshold configuration.",
+      "type": "object",
+      "properties": {
+        "warningThresholdDays": { "type": "integer" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["warningThresholdDays", "updatedBy", "updatedAt"]
+    },
+    "NotificationSetting": {
+      "title": "NotificationSetting",
+      "description": "Manager-only email alert configuration.",
+      "type": "object",
+      "properties": {
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "notificationsEnabled": { "type": "boolean" },
+        "scheduleHourUtc": { "type": "integer" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientEmail", "notificationsEnabled", "scheduleHourUtc", "updatedBy", "updatedAt"]
+    },
+    "AutomationStatus": {
+      "title": "AutomationStatus",
+      "description": "Server-only Cloud Function execution telemetry.",
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "maxLength": 40 },
+        "providerConfigured": { "type": "boolean" },
+        "lastRunAt": { "type": "string", "format": "date-time" },
+        "lastRunStatus": { "type": "string", "enum": ["OK", "ERROR"] },
+        "lastRunMessage": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["provider", "providerConfigured", "lastRunAt", "lastRunStatus", "lastRunMessage"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Warehouse user profiles and roles."
+    },
+    "/references/{refId}": {
+      "schema": { "$ref": "#/entities/Reference" },
+      "description": "Configurable warehouse product references."
+    },
+    "/referenceCounters/{refId}": {
+      "schema": { "$ref": "#/entities/ReferenceCounter" },
+      "description": "Atomic per-reference bottle sequence counter and transaction version lock."
+    },
+    "/bottles/{bottleDocId}": {
+      "schema": { "$ref": "#/entities/Bottle" },
+      "description": "Individual physical bottle inventory records keyed by {referenceId}__{bottleId}."
+    },
+    "/stockAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/StockAudit" },
+      "description": "Immutable Manager-only audit log for bottle edits, void operations, and controlled stock corrections."
+    },
+    "/stockAdjustments/{adjustmentId}": {
+      "schema": { "$ref": "#/entities/StockAdjustment" },
+      "description": "Immutable Manager-only audit log for physical stock quantity adjustments."
+    },
+    "/batches/{batchId}": {
+      "schema": { "$ref": "#/entities/Batch" },
+      "description": "Legacy batch-level records retained for historical continuity."
+    },
+    "/movements/{movementId}": {
+      "schema": { "$ref": "#/entities/Movement" },
+      "description": "Immutable ledger of individual bottle incoming and consumption movements."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "Server-generated expiration email alert history."
+    },
+    "/settings/thresholds": {
+      "schema": { "$ref": "#/entities/ThresholdSetting" },
+      "description": "Configurable warning threshold days."
+    },
+    "/settings/notifications": {
+      "schema": { "$ref": "#/entities/NotificationSetting" },
+      "description": "Manager-only email alert recipient configuration."
+    },
+    "/settings/automation": {
+      "schema": { "$ref": "#/entities/AutomationStatus" },
+      "description": "Server-written Cloud Function heartbeat and status."
+    }
+  }
+}

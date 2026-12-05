@@ -1,0 +1,6 @@
+{
+  "name": "ColaStock — Warehouse Inventory Management",
+  "description": "Industrial Coca-Cola bottle warehouse stock management with batch-level FEFO control, calendar-day expiration monitoring, and immutable movement trails.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

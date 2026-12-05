@@ -1,0 +1,1983 @@
+{
+  "metadata": {
+    "exportedAt": "2026-12-02T10:01:20.268Z",
+    "projectId": "gen-lang-client-0551621027",
+    "firestoreDatabaseId": "ai-studio-4569d1ae-5836-4881-81d1-bb044fb4caa3",
+    "warehouseId": "main"
+  },
+  "collections": {
+    "references": [
+      {
+        "id": "ref-001",
+        "data": {
+          "code": "REF-001",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "name": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "active": true,
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T07:32:07.655Z",
+            "seconds": 1796196727,
+            "nanoseconds": 655000000
+          },
+          "createdBy": "test-manager-01"
+        }
+      },
+      {
+        "id": "ref-002",
+        "data": {
+          "name": "SWUIFT COL 2411",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdBy": "test-manager-01",
+          "warehouseId": "main",
+          "active": true,
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "code": "REF-002"
+        }
+      },
+      {
+        "id": "ref-003",
+        "data": {
+          "active": true,
+          "name": "DESOLVENTE 100/140",
+          "warehouseId": "main",
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "code": "REF-003",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          }
+        }
+      },
+      {
+        "id": "ref-004",
+        "data": {
+          "name": "DESOLVENTE T-50",
+          "code": "REF-004",
+          "warehouseId": "main",
+          "active": true,
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdBy": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          }
+        }
+      },
+      {
+        "id": "ref-005",
+        "data": {
+          "warehouseId": "main",
+          "code": "REF-005",
+          "name": "PRIMER 080",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "active": true,
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          }
+        }
+      },
+      {
+        "id": "ref-006",
+        "data": {
+          "code": "REF-006",
+          "active": true,
+          "name": "ADHESIVO DE CONTACT",
+          "warehouseId": "main",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdBy": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          }
+        }
+      },
+      {
+        "id": "ref-007",
+        "data": {
+          "active": true,
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "warehouseId": "main",
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "name": "ACETONA",
+          "code": "REF-007"
+        }
+      },
+      {
+        "id": "ref-008",
+        "data": {
+          "code": "REF-008",
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "warehouseId": "main",
+          "active": true,
+          "name": "HELMINTIN 694"
+        }
+      },
+      {
+        "id": "ref-009",
+        "data": {
+          "active": true,
+          "name": "HARDNER 9619",
+          "warehouseId": "main",
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "code": "REF-009"
+        }
+      },
+      {
+        "id": "ref-010",
+        "data": {
+          "warehouseId": "main",
+          "name": "SWIFT COOL 9607/4",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-27T06:32:08.156Z",
+            "seconds": 1795761128,
+            "nanoseconds": 156000000
+          },
+          "active": true,
+          "code": "REF-010",
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          }
+        }
+      },
+      {
+        "id": "ref-011",
+        "data": {
+          "warehouseId": "main",
+          "code": "REF-011",
+          "active": true,
+          "createdBy": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "name": "CELLOPRENE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          }
+        }
+      },
+      {
+        "id": "ref-012",
+        "data": {
+          "active": true,
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "code": "REF-012",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T11:05:51.866Z",
+            "seconds": 1796036751,
+            "nanoseconds": 866000000
+          },
+          "createdBy": "test-manager-01",
+          "name": "MONTAROLE UP 2339",
+          "warehouseId": "main"
+        }
+      }
+    ],
+    "referenceCounters": [
+      {
+        "id": "ref-001",
+        "data": {
+          "warehouseId": "main",
+          "referenceId": "ref-001",
+          "version": 5,
+          "lastSequence": 19,
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          }
+        }
+      }
+    ],
+    "bottles": [
+      {
+        "id": "ref-001__A-1",
+        "data": {
+          "outgoingMovementId": "",
+          "operatorName": "Warehouse Manager",
+          "consumedByOperatorId": "",
+          "warehouseId": "main",
+          "sequenceNumber": 1,
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-02T11:59:59.999Z",
+            "seconds": 1806667199,
+            "nanoseconds": 999000000
+          },
+          "incomingMovementId": "in_ref-001__A-1",
+          "bottleId": "A-1",
+          "receivingDate": "2026-12-01",
+          "consumedByOperatorName": "",
+          "status": "VOIDED",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "expirationDate": "2027-04-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "outgoingDate": "",
+          "productionDate": "2026-10-01",
+          "referenceId": "ref-001"
+        }
+      },
+      {
+        "id": "ref-001__A-10",
+        "data": {
+          "referenceName": "MONTAROLE UPE 2000",
+          "receivingDate": "2026-12-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "warehouseId": "main",
+          "outgoingDate": "",
+          "productionDate": "2026-10-17",
+          "consumedByOperatorName": "",
+          "bottleId": "A-10",
+          "consumedByOperatorId": "",
+          "outgoingMovementId": "",
+          "operatorName": "Warehouse Manager",
+          "sequenceNumber": 10,
+          "referenceId": "ref-001",
+          "incomingMovementId": "in_ref-001__A-10",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-18T11:59:59.999Z",
+            "seconds": 1808049599,
+            "nanoseconds": 999000000
+          },
+          "status": "VOIDED",
+          "expirationDate": "2027-04-17",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "ref-001__A-11",
+        "data": {
+          "status": "VOIDED",
+          "consumedByOperatorId": "",
+          "outgoingDate": "",
+          "referenceId": "ref-001",
+          "productionDate": "2026-12-23",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "operatorId": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "receivingDate": "2026-12-31",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "incomingMovementId": "in_ref-001__A-11",
+          "consumedByOperatorName": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-11",
+          "expirationDate": "2027-06-23",
+          "warehouseId": "main",
+          "outgoingMovementId": "",
+          "operatorName": "Warehouse Manager",
+          "sequenceNumber": 11
+        }
+      },
+      {
+        "id": "ref-001__A-12",
+        "data": {
+          "productionDate": "2026-12-23",
+          "consumedByOperatorId": "",
+          "status": "VOIDED",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "referenceId": "ref-001",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "operatorName": "Warehouse Manager",
+          "consumedByOperatorName": "",
+          "receivingDate": "2026-12-31",
+          "warehouseId": "main",
+          "outgoingMovementId": "",
+          "expirationDate": "2027-06-23",
+          "outgoingDate": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-12",
+          "incomingMovementId": "in_ref-001__A-12",
+          "sequenceNumber": 12,
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "ref-001__A-13",
+        "data": {
+          "bottleId": "A-13",
+          "consumedByOperatorId": "",
+          "outgoingMovementId": "",
+          "expirationDate": "2027-06-23",
+          "referenceId": "ref-001",
+          "consumedByOperatorName": "",
+          "status": "VOIDED",
+          "operatorName": "Warehouse Manager",
+          "incomingMovementId": "in_ref-001__A-13",
+          "sequenceNumber": 13,
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "operatorId": "test-manager-01",
+          "outgoingDate": "",
+          "productionDate": "2026-12-23",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "referenceName": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "receivingDate": "2026-12-31"
+        }
+      },
+      {
+        "id": "ref-001__A-14",
+        "data": {
+          "bottleId": "A-14",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "receivingDate": "2026-12-31",
+          "expirationDate": "2027-06-23",
+          "outgoingDate": "",
+          "consumedByOperatorId": "",
+          "sequenceNumber": 14,
+          "referenceId": "ref-001",
+          "incomingMovementId": "in_ref-001__A-14",
+          "status": "VOIDED",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "warehouseId": "main",
+          "consumedByOperatorName": "",
+          "productionDate": "2026-12-23",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "outgoingMovementId": "",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "operatorName": "Warehouse Manager"
+        }
+      },
+      {
+        "id": "ref-001__A-15",
+        "data": {
+          "referenceId": "ref-001",
+          "expirationDate": "2027-06-23",
+          "status": "VOIDED",
+          "bottleId": "A-15",
+          "sequenceNumber": 15,
+          "consumedByOperatorName": "",
+          "outgoingDate": "",
+          "receivingDate": "2026-12-31",
+          "outgoingMovementId": "",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "consumedByOperatorId": "",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "productionDate": "2026-12-23",
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "incomingMovementId": "in_ref-001__A-15",
+          "operatorId": "test-manager-01",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "warehouseId": "main"
+        }
+      },
+      {
+        "id": "ref-001__A-16",
+        "data": {
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-06-24T11:59:59.999Z",
+            "seconds": 1813838399,
+            "nanoseconds": 999000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "sequenceNumber": 16,
+          "warehouseId": "main",
+          "expirationDate": "2027-06-23",
+          "operatorName": "Warehouse Manager",
+          "bottleId": "A-16",
+          "referenceId": "ref-001",
+          "consumedByOperatorName": "",
+          "operatorId": "test-manager-01",
+          "incomingMovementId": "in_ref-001__A-16",
+          "outgoingDate": "",
+          "status": "VOIDED",
+          "productionDate": "2026-12-23",
+          "referenceName": "MONTAROLE UPE 2000",
+          "outgoingMovementId": "",
+          "receivingDate": "2026-12-31",
+          "consumedByOperatorId": ""
+        }
+      },
+      {
+        "id": "ref-001__A-17",
+        "data": {
+          "status": "IN_STOCK",
+          "warehouseId": "main",
+          "outgoingDate": "",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T11:59:59.999Z",
+            "seconds": 1796212799,
+            "nanoseconds": 999000000
+          },
+          "consumedByOperatorId": "",
+          "productionDate": "2026-06-01",
+          "sequenceNumber": 17,
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "receivingDate": "2026-12-01",
+          "incomingMovementId": "in_ref-001__A-17",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-17",
+          "operatorName": "Warehouse Manager",
+          "expirationDate": "2026-12-01",
+          "outgoingMovementId": "",
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01",
+          "consumedByOperatorName": ""
+        }
+      },
+      {
+        "id": "ref-001__A-18",
+        "data": {
+          "operatorId": "test-manager-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "consumedByOperatorName": "",
+          "warehouseId": "main",
+          "bottleId": "A-18",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T11:59:59.999Z",
+            "seconds": 1796212799,
+            "nanoseconds": 999000000
+          },
+          "operatorName": "Warehouse Manager",
+          "status": "IN_STOCK",
+          "productionDate": "2026-06-01",
+          "outgoingMovementId": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "receivingDate": "2026-12-01",
+          "sequenceNumber": 18,
+          "outgoingDate": "",
+          "consumedByOperatorId": "",
+          "incomingMovementId": "in_ref-001__A-18",
+          "referenceId": "ref-001",
+          "expirationDate": "2026-12-01"
+        }
+      },
+      {
+        "id": "ref-001__A-19",
+        "data": {
+          "incomingMovementId": "in_ref-001__A-19",
+          "consumedByOperatorId": "",
+          "referenceId": "ref-001",
+          "sequenceNumber": 19,
+          "operatorName": "Warehouse Manager",
+          "outgoingMovementId": "",
+          "expirationDate": "2026-12-01",
+          "bottleId": "A-19",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T11:59:59.999Z",
+            "seconds": 1796212799,
+            "nanoseconds": 999000000
+          },
+          "consumedByOperatorName": "",
+          "warehouseId": "main",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "productionDate": "2026-06-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "status": "IN_STOCK",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "outgoingDate": "",
+          "receivingDate": "2026-12-01"
+        }
+      },
+      {
+        "id": "ref-001__A-2",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "productionDate": "2026-10-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "status": "VOIDED",
+          "consumedByOperatorName": "",
+          "bottleId": "A-2",
+          "operatorId": "test-manager-01",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-02T11:59:59.999Z",
+            "seconds": 1806667199,
+            "nanoseconds": 999000000
+          },
+          "operatorName": "Warehouse Manager",
+          "warehouseId": "main",
+          "expirationDate": "2027-04-01",
+          "receivingDate": "2026-12-01",
+          "outgoingMovementId": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "outgoingDate": "",
+          "sequenceNumber": 2,
+          "incomingMovementId": "in_ref-001__A-2",
+          "consumedByOperatorId": ""
+        }
+      },
+      {
+        "id": "ref-001__A-3",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "status": "VOIDED",
+          "receivingDate": "2026-12-01",
+          "consumedByOperatorName": "",
+          "operatorName": "Warehouse Manager",
+          "productionDate": "2026-10-01",
+          "warehouseId": "main",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-02T11:59:59.999Z",
+            "seconds": 1806667199,
+            "nanoseconds": 999000000
+          },
+          "consumedByOperatorId": "",
+          "referenceId": "ref-001",
+          "outgoingMovementId": "",
+          "bottleId": "A-3",
+          "expirationDate": "2027-04-01",
+          "incomingMovementId": "in_ref-001__A-3",
+          "sequenceNumber": 3,
+          "outgoingDate": ""
+        }
+      },
+      {
+        "id": "ref-001__A-4",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "productionDate": "2026-10-01",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "outgoingDate": "",
+          "referenceId": "ref-001",
+          "status": "VOIDED",
+          "consumedByOperatorName": "",
+          "expirationDate": "2027-04-01",
+          "warehouseId": "main",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-02T11:59:59.999Z",
+            "seconds": 1806667199,
+            "nanoseconds": 999000000
+          },
+          "incomingMovementId": "in_ref-001__A-4",
+          "consumedByOperatorId": "",
+          "operatorId": "test-manager-01",
+          "sequenceNumber": 4,
+          "referenceName": "MONTAROLE UPE 2000",
+          "outgoingMovementId": "",
+          "bottleId": "A-4",
+          "receivingDate": "2026-12-01",
+          "operatorName": "Warehouse Manager"
+        }
+      },
+      {
+        "id": "ref-001__A-5",
+        "data": {
+          "consumedByOperatorName": "",
+          "bottleId": "A-5",
+          "warehouseId": "main",
+          "productionDate": "2026-10-01",
+          "operatorName": "Warehouse Manager",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "status": "VOIDED",
+          "referenceId": "ref-001",
+          "sequenceNumber": 5,
+          "operatorId": "test-manager-01",
+          "consumedByOperatorId": "",
+          "outgoingMovementId": "",
+          "outgoingDate": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "expirationDate": "2027-04-01",
+          "receivingDate": "2026-12-01",
+          "incomingMovementId": "in_ref-001__A-5",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-02T11:59:59.999Z",
+            "seconds": 1806667199,
+            "nanoseconds": 999000000
+          }
+        }
+      },
+      {
+        "id": "ref-001__A-6",
+        "data": {
+          "outgoingMovementId": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-6",
+          "productionDate": "2026-10-17",
+          "receivingDate": "2026-12-01",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-18T11:59:59.999Z",
+            "seconds": 1808049599,
+            "nanoseconds": 999000000
+          },
+          "incomingMovementId": "in_ref-001__A-6",
+          "outgoingDate": "",
+          "referenceId": "ref-001",
+          "warehouseId": "main",
+          "operatorName": "Warehouse Manager",
+          "expirationDate": "2027-04-17",
+          "status": "VOIDED",
+          "consumedByOperatorId": "",
+          "consumedByOperatorName": "",
+          "sequenceNumber": 6,
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "ref-001__A-7",
+        "data": {
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "bottleId": "A-7",
+          "productionDate": "2026-10-17",
+          "consumedByOperatorName": "",
+          "incomingMovementId": "in_ref-001__A-7",
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "outgoingMovementId": "",
+          "operatorId": "test-manager-01",
+          "receivingDate": "2026-12-01",
+          "consumedByOperatorId": "",
+          "referenceId": "ref-001",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-18T11:59:59.999Z",
+            "seconds": 1808049599,
+            "nanoseconds": 999000000
+          },
+          "expirationDate": "2027-04-17",
+          "warehouseId": "main",
+          "sequenceNumber": 7,
+          "outgoingDate": "",
+          "status": "VOIDED"
+        }
+      },
+      {
+        "id": "ref-001__A-8",
+        "data": {
+          "sequenceNumber": 8,
+          "consumedByOperatorName": "",
+          "expirationDate": "2027-04-17",
+          "outgoingDate": "",
+          "consumedByOperatorId": "",
+          "warehouseId": "main",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-18T11:59:59.999Z",
+            "seconds": 1808049599,
+            "nanoseconds": 999000000
+          },
+          "receivingDate": "2026-12-01",
+          "operatorId": "test-manager-01",
+          "bottleId": "A-8",
+          "referenceId": "ref-001",
+          "status": "VOIDED",
+          "incomingMovementId": "in_ref-001__A-8",
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "productionDate": "2026-10-17",
+          "outgoingMovementId": "",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          }
+        }
+      },
+      {
+        "id": "ref-001__A-9",
+        "data": {
+          "receivingDate": "2026-12-01",
+          "outgoingDate": "",
+          "referenceName": "MONTAROLE UPE 2000",
+          "status": "VOIDED",
+          "referenceId": "ref-001",
+          "productionDate": "2026-10-17",
+          "consumedByOperatorName": "",
+          "consumedByOperatorId": "",
+          "bottleId": "A-9",
+          "incomingMovementId": "in_ref-001__A-9",
+          "sequenceNumber": 9,
+          "operatorId": "test-manager-01",
+          "warehouseId": "main",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "expirationDate": "2027-04-17",
+          "outgoingMovementId": "",
+          "operatorName": "Warehouse Manager",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-04-18T11:59:59.999Z",
+            "seconds": 1808049599,
+            "nanoseconds": 999000000
+          }
+        }
+      }
+    ],
+    "movements": [
+      {
+        "id": "DKyHwllz50wvt639nZIB",
+        "data": {
+          "warehouseId": "main",
+          "quantity": 1,
+          "movementDate": "2026-11-30",
+          "batchCode": "B-REF007-20261110-05MD",
+          "referenceName": "ACETONA",
+          "operatorId": "test-manager-01",
+          "expiredOverride": false,
+          "overrideReason": "",
+          "operatorName": "Warehouse Manager",
+          "movementCode": "OUT-20261130-0CORM",
+          "batchId": "FSOkqpEJ0N1dTk7Wi8il",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T13:50:11.050Z",
+            "seconds": 1796046611,
+            "nanoseconds": 50000000
+          },
+          "referenceId": "ref-007",
+          "type": "OUTGOING"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-1",
+        "data": {
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01",
+          "movementCode": "ADJ-OUT-20261202-0IPQU",
+          "type": "ADJUSTMENT_OUT",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "warehouseId": "main",
+          "movementDate": "2026-12-02",
+          "bottleDocId": "ref-001__A-1",
+          "bottleId": "A-1"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-10",
+        "data": {
+          "operatorName": "Warehouse Manager",
+          "referenceId": "ref-001",
+          "quantity": 1,
+          "type": "ADJUSTMENT_OUT",
+          "movementCode": "ADJ-OUT-20261202-0YFKX",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-10",
+          "warehouseId": "main",
+          "movementDate": "2026-12-02",
+          "bottleDocId": "ref-001__A-10",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-11",
+        "data": {
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "operatorId": "test-manager-01",
+          "movementDate": "2026-12-02",
+          "bottleId": "A-11",
+          "movementCode": "ADJ-OUT-20261202-0ESLR",
+          "type": "ADJUSTMENT_OUT",
+          "bottleDocId": "ref-001__A-11",
+          "operatorName": "Warehouse Manager",
+          "warehouseId": "main"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-12",
+        "data": {
+          "movementCode": "ADJ-OUT-20261202-0INEO",
+          "warehouseId": "main",
+          "type": "ADJUSTMENT_OUT",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleDocId": "ref-001__A-12",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "referenceId": "ref-001",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "bottleId": "A-12",
+          "movementDate": "2026-12-02"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-13",
+        "data": {
+          "bottleId": "A-13",
+          "movementCode": "ADJ-OUT-20261202-0L1UL",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "operatorName": "Warehouse Manager",
+          "referenceId": "ref-001",
+          "bottleDocId": "ref-001__A-13",
+          "quantity": 1,
+          "warehouseId": "main",
+          "movementDate": "2026-12-02",
+          "type": "ADJUSTMENT_OUT",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-14",
+        "data": {
+          "operatorId": "test-manager-01",
+          "movementCode": "ADJ-OUT-20261202-0C5SY",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "type": "ADJUSTMENT_OUT",
+          "operatorName": "Warehouse Manager",
+          "bottleDocId": "ref-001__A-14",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "referenceId": "ref-001",
+          "bottleId": "A-14",
+          "movementDate": "2026-12-02"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-15",
+        "data": {
+          "referenceId": "ref-001",
+          "bottleId": "A-15",
+          "operatorId": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "movementCode": "ADJ-OUT-20261202-0GB4B",
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "quantity": 1,
+          "type": "ADJUSTMENT_OUT",
+          "warehouseId": "main",
+          "movementDate": "2026-12-02",
+          "bottleDocId": "ref-001__A-15"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-16",
+        "data": {
+          "warehouseId": "main",
+          "movementDate": "2026-12-02",
+          "bottleDocId": "ref-001__A-16",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "quantity": 1,
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "movementCode": "ADJ-OUT-20261202-0VCQ9",
+          "type": "ADJUSTMENT_OUT",
+          "bottleId": "A-16",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-2",
+        "data": {
+          "movementCode": "ADJ-OUT-20261202-088TV",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "warehouseId": "main",
+          "referenceName": "MONTAROLE UPE 2000",
+          "quantity": 1,
+          "operatorName": "Warehouse Manager",
+          "bottleDocId": "ref-001__A-2",
+          "type": "ADJUSTMENT_OUT",
+          "referenceId": "ref-001",
+          "bottleId": "A-2",
+          "operatorId": "test-manager-01",
+          "movementDate": "2026-12-02"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-3",
+        "data": {
+          "bottleDocId": "ref-001__A-3",
+          "bottleId": "A-3",
+          "operatorName": "Warehouse Manager",
+          "type": "ADJUSTMENT_OUT",
+          "warehouseId": "main",
+          "movementCode": "ADJ-OUT-20261202-0NG1F",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "referenceName": "MONTAROLE UPE 2000",
+          "movementDate": "2026-12-02",
+          "quantity": 1,
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-4",
+        "data": {
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "quantity": 1,
+          "type": "ADJUSTMENT_OUT",
+          "movementDate": "2026-12-02",
+          "movementCode": "ADJ-OUT-20261202-0KNWI",
+          "warehouseId": "main",
+          "bottleId": "A-4",
+          "operatorName": "Warehouse Manager",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "bottleDocId": "ref-001__A-4",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-5",
+        "data": {
+          "type": "ADJUSTMENT_OUT",
+          "referenceId": "ref-001",
+          "bottleId": "A-5",
+          "movementCode": "ADJ-OUT-20261202-0YL10",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "warehouseId": "main",
+          "operatorId": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "movementDate": "2026-12-02",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleDocId": "ref-001__A-5"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-6",
+        "data": {
+          "referenceId": "ref-001",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "quantity": 1,
+          "movementDate": "2026-12-02",
+          "type": "ADJUSTMENT_OUT",
+          "movementCode": "ADJ-OUT-20261202-07VMT",
+          "warehouseId": "main",
+          "operatorName": "Warehouse Manager",
+          "bottleDocId": "ref-001__A-6",
+          "bottleId": "A-6",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-7",
+        "data": {
+          "warehouseId": "main",
+          "bottleId": "A-7",
+          "type": "ADJUSTMENT_OUT",
+          "bottleDocId": "ref-001__A-7",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "movementDate": "2026-12-02",
+          "movementCode": "ADJ-OUT-20261202-0SKAW",
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-8",
+        "data": {
+          "movementCode": "ADJ-OUT-20261202-0OLG0",
+          "referenceId": "ref-001",
+          "type": "ADJUSTMENT_OUT",
+          "bottleId": "A-8",
+          "operatorName": "Warehouse Manager",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "warehouseId": "main",
+          "quantity": 1,
+          "operatorId": "test-manager-01",
+          "bottleDocId": "ref-001__A-8",
+          "referenceName": "MONTAROLE UPE 2000",
+          "movementDate": "2026-12-02"
+        }
+      },
+      {
+        "id": "adj_out_ref-001__A-9",
+        "data": {
+          "quantity": 1,
+          "movementCode": "ADJ-OUT-20261202-018E3",
+          "referenceName": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "operatorName": "Warehouse Manager",
+          "bottleDocId": "ref-001__A-9",
+          "bottleId": "A-9",
+          "operatorId": "test-manager-01",
+          "referenceId": "ref-001",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "movementDate": "2026-12-02",
+          "type": "ADJUSTMENT_OUT"
+        }
+      },
+      {
+        "id": "in_FSOkqpEJ0N1dTk7Wi8il",
+        "data": {
+          "referenceName": "ACETONA",
+          "warehouseId": "main",
+          "overrideReason": "",
+          "batchCode": "B-REF007-20261110-05MD",
+          "type": "INCOMING",
+          "movementDate": "2026-11-30",
+          "quantity": 10,
+          "movementCode": "IN-20261130-0GEGG",
+          "expiredOverride": false,
+          "operatorName": "Warehouse Manager",
+          "operatorId": "test-manager-01",
+          "batchId": "FSOkqpEJ0N1dTk7Wi8il",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T13:42:55.505Z",
+            "seconds": 1796046175,
+            "nanoseconds": 505000000
+          },
+          "referenceId": "ref-007"
+        }
+      },
+      {
+        "id": "in_ref-001__A-1",
+        "data": {
+          "movementDate": "2026-12-01",
+          "bottleId": "A-1",
+          "bottleDocId": "ref-001__A-1",
+          "operatorId": "test-manager-01",
+          "warehouseId": "main",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "quantity": 1,
+          "operatorName": "Warehouse Manager",
+          "referenceId": "ref-001",
+          "referenceName": "MONTAROLE UPE 2000",
+          "type": "INCOMING",
+          "movementCode": "IN-20261201-04OTS"
+        }
+      },
+      {
+        "id": "in_ref-001__A-10",
+        "data": {
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "movementDate": "2026-12-01",
+          "movementCode": "IN-20261201-0QI3E",
+          "warehouseId": "main",
+          "operatorName": "Warehouse Manager",
+          "type": "INCOMING",
+          "bottleDocId": "ref-001__A-10",
+          "bottleId": "A-10",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          }
+        }
+      },
+      {
+        "id": "in_ref-001__A-11",
+        "data": {
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager",
+          "type": "INCOMING",
+          "quantity": 1,
+          "movementCode": "IN-20261201-08BJL",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "movementDate": "2026-12-31",
+          "operatorId": "test-manager-01",
+          "warehouseId": "main",
+          "bottleId": "A-11",
+          "bottleDocId": "ref-001__A-11",
+          "referenceName": "MONTAROLE UPE 2000"
+        }
+      },
+      {
+        "id": "in_ref-001__A-12",
+        "data": {
+          "referenceName": "MONTAROLE UPE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "operatorName": "Warehouse Manager",
+          "operatorId": "test-manager-01",
+          "referenceId": "ref-001",
+          "quantity": 1,
+          "movementCode": "IN-20261201-0B0QL",
+          "type": "INCOMING",
+          "movementDate": "2026-12-31",
+          "bottleDocId": "ref-001__A-12",
+          "warehouseId": "main",
+          "bottleId": "A-12"
+        }
+      },
+      {
+        "id": "in_ref-001__A-13",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "bottleId": "A-13",
+          "bottleDocId": "ref-001__A-13",
+          "operatorName": "Warehouse Manager",
+          "warehouseId": "main",
+          "type": "INCOMING",
+          "movementCode": "IN-20261201-0KCA5",
+          "quantity": 1,
+          "movementDate": "2026-12-31",
+          "referenceName": "MONTAROLE UPE 2000",
+          "operatorId": "test-manager-01",
+          "referenceId": "ref-001"
+        }
+      },
+      {
+        "id": "in_ref-001__A-14",
+        "data": {
+          "movementDate": "2026-12-31",
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01",
+          "quantity": 1,
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "operatorName": "Warehouse Manager",
+          "bottleDocId": "ref-001__A-14",
+          "movementCode": "IN-20261201-09LMM",
+          "warehouseId": "main",
+          "type": "INCOMING",
+          "bottleId": "A-14"
+        }
+      },
+      {
+        "id": "in_ref-001__A-15",
+        "data": {
+          "operatorId": "test-manager-01",
+          "quantity": 1,
+          "movementDate": "2026-12-31",
+          "type": "INCOMING",
+          "warehouseId": "main",
+          "referenceName": "MONTAROLE UPE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "bottleDocId": "ref-001__A-15",
+          "bottleId": "A-15",
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager",
+          "movementCode": "IN-20261201-0WHQI"
+        }
+      },
+      {
+        "id": "in_ref-001__A-16",
+        "data": {
+          "warehouseId": "main",
+          "quantity": 1,
+          "movementDate": "2026-12-31",
+          "type": "INCOMING",
+          "bottleDocId": "ref-001__A-16",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:23:15.665Z",
+            "seconds": 1796134995,
+            "nanoseconds": 665000000
+          },
+          "operatorId": "test-manager-01",
+          "operatorName": "Warehouse Manager",
+          "bottleId": "A-16",
+          "referenceId": "ref-001",
+          "movementCode": "IN-20261201-0JLQT",
+          "referenceName": "MONTAROLE UPE 2000"
+        }
+      },
+      {
+        "id": "in_ref-001__A-17",
+        "data": {
+          "operatorId": "test-manager-01",
+          "warehouseId": "main",
+          "movementDate": "2026-12-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleId": "A-17",
+          "bottleDocId": "ref-001__A-17",
+          "type": "INCOMING",
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "movementCode": "IN-20261201-0YFWL"
+        }
+      },
+      {
+        "id": "in_ref-001__A-18",
+        "data": {
+          "movementCode": "IN-20261201-0R73P",
+          "bottleDocId": "ref-001__A-18",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "operatorId": "test-manager-01",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "type": "INCOMING",
+          "bottleId": "A-18",
+          "referenceId": "ref-001",
+          "movementDate": "2026-12-01"
+        }
+      },
+      {
+        "id": "in_ref-001__A-19",
+        "data": {
+          "movementCode": "IN-20261201-0E7A0",
+          "bottleId": "A-19",
+          "referenceName": "MONTAROLE UPE 2000",
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager",
+          "operatorId": "test-manager-01",
+          "quantity": 1,
+          "warehouseId": "main",
+          "type": "INCOMING",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:25:04.788Z",
+            "seconds": 1796135104,
+            "nanoseconds": 788000000
+          },
+          "bottleDocId": "ref-001__A-19",
+          "movementDate": "2026-12-01"
+        }
+      },
+      {
+        "id": "in_ref-001__A-2",
+        "data": {
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01",
+          "bottleId": "A-2",
+          "movementDate": "2026-12-01",
+          "movementCode": "IN-20261201-0AAWL",
+          "quantity": 1,
+          "warehouseId": "main",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "referenceName": "MONTAROLE UPE 2000",
+          "operatorName": "Warehouse Manager",
+          "type": "INCOMING",
+          "bottleDocId": "ref-001__A-2"
+        }
+      },
+      {
+        "id": "in_ref-001__A-3",
+        "data": {
+          "bottleDocId": "ref-001__A-3",
+          "movementDate": "2026-12-01",
+          "warehouseId": "main",
+          "bottleId": "A-3",
+          "referenceName": "MONTAROLE UPE 2000",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "type": "INCOMING",
+          "operatorName": "Warehouse Manager",
+          "quantity": 1,
+          "movementCode": "IN-20261201-04MPT",
+          "referenceId": "ref-001",
+          "operatorId": "test-manager-01"
+        }
+      },
+      {
+        "id": "in_ref-001__A-4",
+        "data": {
+          "bottleDocId": "ref-001__A-4",
+          "referenceName": "MONTAROLE UPE 2000",
+          "type": "INCOMING",
+          "operatorName": "Warehouse Manager",
+          "warehouseId": "main",
+          "bottleId": "A-4",
+          "movementCode": "IN-20261201-0G4DS",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "operatorId": "test-manager-01",
+          "movementDate": "2026-12-01",
+          "quantity": 1,
+          "referenceId": "ref-001"
+        }
+      },
+      {
+        "id": "in_ref-001__A-5",
+        "data": {
+          "operatorId": "test-manager-01",
+          "type": "INCOMING",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:18:25.537Z",
+            "seconds": 1796134705,
+            "nanoseconds": 537000000
+          },
+          "movementCode": "IN-20261201-0EXXX",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleDocId": "ref-001__A-5",
+          "bottleId": "A-5",
+          "operatorName": "Warehouse Manager",
+          "warehouseId": "main",
+          "referenceId": "ref-001",
+          "movementDate": "2026-12-01",
+          "quantity": 1
+        }
+      },
+      {
+        "id": "in_ref-001__A-6",
+        "data": {
+          "quantity": 1,
+          "bottleDocId": "ref-001__A-6",
+          "operatorId": "test-manager-01",
+          "movementDate": "2026-12-01",
+          "warehouseId": "main",
+          "referenceName": "MONTAROLE UPE 2000",
+          "type": "INCOMING",
+          "bottleId": "A-6",
+          "movementCode": "IN-20261201-01IZU",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "referenceId": "ref-001",
+          "operatorName": "Warehouse Manager"
+        }
+      },
+      {
+        "id": "in_ref-001__A-7",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "bottleId": "A-7",
+          "movementCode": "IN-20261201-0P58E",
+          "referenceId": "ref-001",
+          "type": "INCOMING",
+          "operatorName": "Warehouse Manager",
+          "operatorId": "test-manager-01",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleDocId": "ref-001__A-7",
+          "quantity": 1,
+          "movementDate": "2026-12-01",
+          "warehouseId": "main"
+        }
+      },
+      {
+        "id": "in_ref-001__A-8",
+        "data": {
+          "movementCode": "IN-20261201-0RFRK",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "referenceId": "ref-001",
+          "quantity": 1,
+          "operatorName": "Warehouse Manager",
+          "referenceName": "MONTAROLE UPE 2000",
+          "bottleDocId": "ref-001__A-8",
+          "type": "INCOMING",
+          "operatorId": "test-manager-01",
+          "bottleId": "A-8",
+          "movementDate": "2026-12-01",
+          "warehouseId": "main"
+        }
+      },
+      {
+        "id": "in_ref-001__A-9",
+        "data": {
+          "type": "INCOMING",
+          "movementCode": "IN-20261201-0H0CY",
+          "bottleId": "A-9",
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-01T14:22:05.883Z",
+            "seconds": 1796134925,
+            "nanoseconds": 883000000
+          },
+          "operatorName": "Warehouse Manager",
+          "referenceId": "ref-001",
+          "bottleDocId": "ref-001__A-9",
+          "quantity": 1,
+          "referenceName": "MONTAROLE UPE 2000",
+          "warehouseId": "main",
+          "movementDate": "2026-12-01",
+          "operatorId": "test-manager-01"
+        }
+      }
+    ],
+    "stockAudits": [],
+    "stockAdjustments": [
+      {
+        "id": "adj_ref-001_v5",
+        "data": {
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-12-02T09:29:43.158Z",
+            "seconds": 1796203783,
+            "nanoseconds": 158000000
+          },
+          "previousValues": {
+            "lastSequence": 19,
+            "availableQuantity": 16
+          },
+          "direction": "DECREASE",
+          "referenceName": "MONTAROLE UPE 2000",
+          "affectedBottleIds": [
+            "A-16",
+            "A-15",
+            "A-14",
+            "A-13",
+            "A-12",
+            "A-11",
+            "A-10",
+            "A-9",
+            "A-8",
+            "A-7",
+            "A-6",
+            "A-5",
+            "A-4",
+            "A-3",
+            "A-2",
+            "A-1"
+          ],
+          "newValues": {
+            "availableQuantity": 0,
+            "lastSequence": 19
+          },
+          "managerName": "Warehouse Manager",
+          "previousQuantity": 16,
+          "warehouseId": "main",
+          "affectedCount": 16,
+          "newQuantity": 0,
+          "adjustmentCode": "ADJ-20261202-07P5L",
+          "referenceId": "ref-001",
+          "quantityDifference": -16,
+          "reason": "stock mistake",
+          "managerId": "test-manager-01"
+        }
+      }
+    ],
+    "batches": [
+      {
+        "id": "FSOkqpEJ0N1dTk7Wi8il",
+        "data": {
+          "receivingDate": "2026-11-30",
+          "referenceName": "ACETONA",
+          "remainingQty": 9,
+          "referenceId": "ref-007",
+          "expirationDate": "2027-05-10",
+          "lastMovementId": "DKyHwllz50wvt639nZIB",
+          "updatedAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T13:50:11.050Z",
+            "seconds": 1796046611,
+            "nanoseconds": 50000000
+          },
+          "createdAt": {
+            "_type": "timestamp",
+            "iso": "2026-11-30T13:42:55.505Z",
+            "seconds": 1796046175,
+            "nanoseconds": 505000000
+          },
+          "operatorId": "test-manager-01",
+          "warehouseId": "main",
+          "receivedQty": 10,
+          "batchCode": "B-REF007-20261110-05MD",
+          "expirationTimestamp": {
+            "_type": "timestamp",
+            "iso": "2027-05-11T11:59:59.999Z",
+            "seconds": 1810036799,
+            "nanoseconds": 999000000
+          },
+          "productionDate": "2026-11-10",
+          "status": "ACTIVE",
+          "operatorName": "Warehouse Manager"
+        }
+      }
+    ],
+    "notifications": []
+  },
+  "settings": {
+    "thresholds": {
+      "warningThresholdDays": 30,
+      "updatedAt": {
+        "_type": "timestamp",
+        "iso": "2026-11-27T06:32:08.156Z",
+        "seconds": 1795761128,
+        "nanoseconds": 156000000
+      },
+      "updatedBy": "test-manager-01"
+    },
+    "notifications": {
+      "scheduleHourUtc": 7,
+      "updatedBy": "test-manager-01",
+      "recipientEmail": "eljelloulimohamed2005@gmail.com",
+      "updatedAt": {
+        "_type": "timestamp",
+        "iso": "2026-11-27T06:32:08.156Z",
+        "seconds": 1795761128,
+        "nanoseconds": 156000000
+      },
+      "notificationsEnabled": false
+    },
+    "automation": null
+  },
+  "counts": {
+    "references": 12,
+    "referenceCounters": 1,
+    "bottles": 19,
+    "movements": 37,
+    "stockAudits": 0,
+    "stockAdjustments": 1,
+    "batches": 1,
+    "notifications": 0
+  },
+  "errors": {}
+}

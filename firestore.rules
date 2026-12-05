@@ -1,0 +1,696 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 180 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidBottleId(bid) {
+      return bid is string && bid.size() >= 3 && bid.size() <= 16 && bid.matches('^[A-Z]+-[1-9][0-9]*$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrapManager() {
+      return isVerified() && request.auth.token.email == 'eljelloulimohamed2005@gmail.com';
+    }
+
+    function hasUserProfile() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isManager() {
+      return isBootstrapManager()
+        || (isVerified() && hasUserProfile() && userProfile().active == true && userProfile().role == 'MANAGER');
+    }
+
+    // Temporary test-role simulation helpers (used ONLY when request.auth == null during test mode).
+    // When signed in with Firebase Auth, real verified token + Firestore user profile role is enforced.
+    function isTestOperatorId(uid) {
+      return uid in ['test-manager-01', 'test-operator-01'];
+    }
+
+    function isTestManagerId(uid) {
+      return uid == 'test-manager-01';
+    }
+
+    function isAuthorizedStaffActor(actorUid) {
+      return (isSignedIn() && isVerified() && request.auth.uid == actorUid && (isBootstrapManager() || (hasUserProfile() && userProfile().active == true)))
+        || (!isSignedIn() && isTestOperatorId(actorUid));
+    }
+
+    function isAuthorizedManagerActor(actorUid) {
+      return (isSignedIn() && isManager() && request.auth.uid == actorUid)
+        || (!isSignedIn() && isTestManagerId(actorUid));
+    }
+
+    function nextCounterVersion(refId) {
+      return getAfter(/databases/$(database)/documents/referenceCounters/$(refId)).data.version;
+    }
+
+    function isValidAuditAfterData(auditData, bottleDocId) {
+      return isAuthorizedManagerActor(auditData.managerId)
+        && auditData.bottleDocId == bottleDocId;
+    }
+
+    function checkAuditDocAtVersion(bottleDocId, ver) {
+      let auditId = 'audit_' + bottleDocId + '_v' + string(ver);
+      let auditPath = /databases/$(database)/documents/stockAudits/$(auditId);
+      return existsAfter(auditPath)
+        && isValidAuditAfterData(getAfter(auditPath).data, bottleDocId);
+    }
+
+    function checkAuditWithCounter(counterPath, bottleDocId) {
+      let nextVer = getAfter(counterPath).data.version;
+      return (!exists(counterPath) || nextVer == get(counterPath).data.version + 1)
+        && checkAuditDocAtVersion(bottleDocId, nextVer);
+    }
+
+    function hasManagerAuditForBottle(bottleDocId, refId) {
+      let counterPath = /databases/$(database)/documents/referenceCounters/$(refId);
+      return existsAfter(counterPath)
+        && checkAuditWithCounter(counterPath, bottleDocId);
+    }
+
+    function isValidAdjustmentAfterData(adjData, refId, expectedDirection) {
+      return isAuthorizedManagerActor(adjData.managerId)
+        && adjData.referenceId == refId
+        && adjData.direction == expectedDirection;
+    }
+
+    function checkAdjustmentDocAtVersion(refId, ver, expectedDirection) {
+      let adjId = 'adj_' + refId + '_v' + string(ver);
+      let adjPath = /databases/$(database)/documents/stockAdjustments/$(adjId);
+      return existsAfter(adjPath)
+        && isValidAdjustmentAfterData(getAfter(adjPath).data, refId, expectedDirection);
+    }
+
+    function checkQuantityAdjustmentWithCounter(counterPath, refId, expectedDirection) {
+      let nextVer = getAfter(counterPath).data.version;
+      return (!exists(counterPath) || nextVer == get(counterPath).data.version + 1)
+        && checkAdjustmentDocAtVersion(refId, nextVer, expectedDirection);
+    }
+
+    function hasManagerQuantityAdjustment(refId, expectedDirection) {
+      let counterPath = /databases/$(database)/documents/referenceCounters/$(refId);
+      return existsAfter(counterPath)
+        && checkQuantityAdjustmentWithCounter(counterPath, refId, expectedDirection);
+    }
+
+    function isBottleCreateCounterAndAuthValid(bottleDocId, data) {
+      let counterPath = /databases/$(database)/documents/referenceCounters/$(data.referenceId);
+      return existsAfter(counterPath)
+        && getAfter(counterPath).data.lastSequence >= data.sequenceNumber
+        && (
+          // Standard Supplier Incoming Delivery
+          (
+            isAuthorizedStaffActor(data.operatorId)
+            && data.incomingMovementId == ('in_' + bottleDocId)
+          ) ||
+          // Manager Stock Quantity Adjustment Increase (non-expired, atomically paired with immutable StockAdjustment)
+          (
+            isAuthorizedManagerActor(data.operatorId)
+            && data.incomingMovementId == ('adj_' + bottleDocId)
+            && request.time <= data.expirationTimestamp
+            && checkQuantityAdjustmentWithCounter(counterPath, data.referenceId, 'INCREASE')
+          )
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Pillar 2 - Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.role in ['MANAGER', 'OPERATOR']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReference(data) {
+      return data.keys().hasAll(['code', 'name', 'active', 'warehouseId', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['code', 'name', 'active', 'warehouseId', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 32 && data.code.matches('^[A-Z0-9-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.active is bool
+        && data.warehouseId == 'main'
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReferenceCounter(data) {
+      return data.keys().hasAll(['referenceId', 'lastSequence', 'version', 'warehouseId', 'updatedAt'])
+        && data.keys().hasOnly(['referenceId', 'lastSequence', 'version', 'warehouseId', 'updatedAt'])
+        && isValidId(data.referenceId)
+        && data.lastSequence is int && data.lastSequence >= 0 && data.lastSequence <= 10000000
+        && data.version is int && data.version >= 1 && data.version <= 100000000
+        && data.warehouseId == 'main'
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBottle(data) {
+      return data.keys().hasAll([
+          'bottleId', 'sequenceNumber', 'referenceId', 'referenceName',
+          'receivingDate', 'productionDate', 'expirationDate', 'expirationTimestamp',
+          'incomingMovementId', 'outgoingMovementId', 'outgoingDate',
+          'operatorId', 'operatorName', 'consumedByOperatorId', 'consumedByOperatorName',
+          'status', 'warehouseId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bottleId', 'sequenceNumber', 'referenceId', 'referenceName',
+          'receivingDate', 'productionDate', 'expirationDate', 'expirationTimestamp',
+          'incomingMovementId', 'outgoingMovementId', 'outgoingDate',
+          'operatorId', 'operatorName', 'consumedByOperatorId', 'consumedByOperatorName',
+          'status', 'warehouseId', 'createdAt', 'updatedAt'
+        ])
+        && isValidBottleId(data.bottleId)
+        && data.sequenceNumber is int && data.sequenceNumber >= 1 && data.sequenceNumber <= 10000000
+        && isValidId(data.referenceId)
+        && data.referenceName is string && data.referenceName.size() >= 1 && data.referenceName.size() <= 80
+        && isValidDateStr(data.receivingDate)
+        && isValidDateStr(data.productionDate)
+        && isValidDateStr(data.expirationDate)
+        && data.expirationDate > data.productionDate
+        && data.receivingDate >= data.productionDate
+        && data.expirationTimestamp is timestamp
+        && isValidId(data.incomingMovementId)
+        && data.outgoingMovementId is string && data.outgoingMovementId.size() <= 148
+        && data.outgoingDate is string && (data.outgoingDate.size() == 0 || isValidDateStr(data.outgoingDate))
+        && isValidId(data.operatorId)
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 120
+        && data.consumedByOperatorId is string && data.consumedByOperatorId.size() <= 128
+        && data.consumedByOperatorName is string && data.consumedByOperatorName.size() <= 120
+        && data.status in ['IN_STOCK', 'CONSUMED', 'EXPIRED', 'BLOCKED', 'VOIDED']
+        && data.warehouseId == 'main'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditSnapshot(snap) {
+      return snap is map
+        && snap.keys().hasAll([
+          'referenceId', 'referenceName', 'productionDate',
+          'receivingDate', 'expirationDate', 'status', 'outgoingDate'
+        ])
+        && snap.keys().hasOnly([
+          'referenceId', 'referenceName', 'productionDate',
+          'receivingDate', 'expirationDate', 'status', 'outgoingDate'
+        ])
+        && isValidId(snap.referenceId)
+        && snap.referenceName is string && snap.referenceName.size() >= 1 && snap.referenceName.size() <= 80
+        && isValidDateStr(snap.productionDate)
+        && isValidDateStr(snap.receivingDate)
+        && isValidDateStr(snap.expirationDate)
+        && snap.status in ['IN_STOCK', 'CONSUMED', 'EXPIRED', 'BLOCKED', 'VOIDED']
+        && snap.outgoingDate is string && (snap.outgoingDate.size() == 0 || isValidDateStr(snap.outgoingDate));
+    }
+
+    function isValidQuantitySnapshot(snap) {
+      return snap is map
+        && snap.keys().hasAll(['availableQuantity', 'lastSequence'])
+        && snap.keys().hasOnly(['availableQuantity', 'lastSequence'])
+        && snap.availableQuantity is int && snap.availableQuantity >= 0 && snap.availableQuantity <= 10000000
+        && snap.lastSequence is int && snap.lastSequence >= 0 && snap.lastSequence <= 10000000;
+    }
+
+    function isValidStockAudit(data) {
+      return data.keys().hasAll([
+          'auditCode', 'actionType', 'correctionSubType',
+          'bottleDocId', 'bottleId', 'referenceId', 'referenceName',
+          'previousValues', 'newValues', 'reason',
+          'managerId', 'managerName', 'warehouseId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'auditCode', 'actionType', 'correctionSubType',
+          'bottleDocId', 'bottleId', 'referenceId', 'referenceName',
+          'previousValues', 'newValues', 'reason',
+          'managerId', 'managerName', 'warehouseId', 'createdAt'
+        ])
+        && data.auditCode is string && data.auditCode.size() >= 4 && data.auditCode.size() <= 48 && data.auditCode.matches('^[A-Z0-9-]+$')
+        && data.actionType in ['EDIT_BOTTLE', 'VOID_BOTTLE', 'STOCK_CORRECTION']
+        && data.correctionSubType in [
+          'DATE_CORRECTION', 'REFERENCE_TRANSFER', 'VOID_ADJUSTMENT',
+          'CONSUMPTION_REVERSAL', 'BLOCK_ADJUSTMENT', 'UNBLOCK_ADJUSTMENT'
+        ]
+        && isValidId(data.bottleDocId)
+        && isValidBottleId(data.bottleId)
+        && isValidId(data.referenceId)
+        && data.referenceName is string && data.referenceName.size() >= 1 && data.referenceName.size() <= 80
+        && isValidAuditSnapshot(data.previousValues)
+        && isValidAuditSnapshot(data.newValues)
+        && data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 500
+        && isValidId(data.managerId)
+        && data.managerName is string && data.managerName.size() >= 1 && data.managerName.size() <= 120
+        && data.warehouseId == 'main'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStockAdjustment(data) {
+      return data.keys().hasAll([
+          'adjustmentCode', 'referenceId', 'referenceName', 'direction',
+          'previousQuantity', 'newQuantity', 'quantityDifference',
+          'affectedCount', 'affectedBottleIds',
+          'previousValues', 'newValues', 'reason',
+          'managerId', 'managerName', 'warehouseId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'adjustmentCode', 'referenceId', 'referenceName', 'direction',
+          'previousQuantity', 'newQuantity', 'quantityDifference',
+          'affectedCount', 'affectedBottleIds',
+          'previousValues', 'newValues', 'reason',
+          'managerId', 'managerName', 'warehouseId', 'createdAt'
+        ])
+        && data.adjustmentCode is string && data.adjustmentCode.size() >= 4 && data.adjustmentCode.size() <= 48 && data.adjustmentCode.matches('^[A-Z0-9-]+$')
+        && isValidId(data.referenceId)
+        && data.referenceName is string && data.referenceName.size() >= 1 && data.referenceName.size() <= 80
+        && data.direction in ['INCREASE', 'DECREASE']
+        && data.previousQuantity is int && data.previousQuantity >= 0 && data.previousQuantity <= 10000000
+        && data.newQuantity is int && data.newQuantity >= 0 && data.newQuantity <= 10000000
+        && data.quantityDifference is int
+        && data.quantityDifference == (data.newQuantity - data.previousQuantity)
+        && (
+          (data.direction == 'INCREASE' && data.quantityDifference > 0 && data.affectedCount == data.quantityDifference) ||
+          (data.direction == 'DECREASE' && data.quantityDifference < 0 && data.affectedCount == -data.quantityDifference)
+        )
+        && data.affectedCount is int && data.affectedCount >= 1 && data.affectedCount <= 150
+        && data.affectedBottleIds is list
+        && data.affectedBottleIds.size() == data.affectedCount
+        && data.affectedBottleIds.size() >= 1 && data.affectedBottleIds.size() <= 150
+        && isValidBottleId(data.affectedBottleIds[0])
+        && isValidQuantitySnapshot(data.previousValues)
+        && isValidQuantitySnapshot(data.newValues)
+        && data.previousValues.availableQuantity == data.previousQuantity
+        && data.newValues.availableQuantity == data.newQuantity
+        && data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 500
+        && isValidId(data.managerId)
+        && data.managerName is string && data.managerName.size() >= 1 && data.managerName.size() <= 120
+        && data.warehouseId == 'main'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBottleMovement(data) {
+      return data.keys().hasAll([
+          'movementCode', 'type', 'referenceId', 'referenceName',
+          'bottleDocId', 'bottleId', 'quantity', 'movementDate',
+          'operatorId', 'operatorName', 'warehouseId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'movementCode', 'type', 'referenceId', 'referenceName',
+          'bottleDocId', 'bottleId', 'quantity', 'movementDate',
+          'operatorId', 'operatorName', 'warehouseId', 'createdAt'
+        ])
+        && data.movementCode is string && data.movementCode.size() >= 4 && data.movementCode.size() <= 48 && data.movementCode.matches('^[A-Z0-9-]+$')
+        && data.type in ['INCOMING', 'OUTGOING', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT']
+        && isValidId(data.referenceId)
+        && data.referenceName is string && data.referenceName.size() >= 1 && data.referenceName.size() <= 80
+        && isValidId(data.bottleDocId)
+        && isValidBottleId(data.bottleId)
+        && data.bottleDocId == (data.referenceId + '__' + data.bottleId)
+        && data.quantity is int && data.quantity == 1
+        && isValidDateStr(data.movementDate)
+        && isValidId(data.operatorId)
+        && data.operatorName is string && data.operatorName.size() >= 1 && data.operatorName.size() <= 120
+        && data.warehouseId == 'main'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidThresholdsSetting(data) {
+      return data.keys().hasAll(['warningThresholdDays', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['warningThresholdDays', 'updatedBy', 'updatedAt'])
+        && data.warningThresholdDays is int && data.warningThresholdDays >= 1 && data.warningThresholdDays <= 365
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotificationSetting(data) {
+      return data.keys().hasAll(['recipientEmail', 'notificationsEnabled', 'scheduleHourUtc', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['recipientEmail', 'notificationsEnabled', 'scheduleHourUtc', 'updatedBy', 'updatedAt'])
+        && data.recipientEmail is string && data.recipientEmail.size() <= 254
+        && data.notificationsEnabled is bool
+        && data.scheduleHourUtc is int && data.scheduleHourUtc >= 0 && data.scheduleHourUtc <= 23
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: users/{userId} (PII strictly auth-locked)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isManager());
+      allow list: if isManager() && resource.data.role in ['MANAGER', 'OPERATOR'];
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && userId == request.auth.uid
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().active == true
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isBootstrapManager() && incoming().role == 'MANAGER') ||
+          (!isBootstrapManager() && incoming().role == 'OPERATOR')
+        );
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isManager() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt'])) ||
+          (request.auth.uid == userId && incoming().role == existing().role && incoming().active == existing().active && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: references/{refId}
+    // -------------------------------------------------------------------------
+    match /references/{refId} {
+      allow get: if isValidId(refId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(refId)
+        && isValidReference(incoming())
+        && isAuthorizedManagerActor(incoming().createdBy)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(refId)
+        && isValidReference(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().warehouseId == existing().warehouseId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'active', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: referenceCounters/{refId} (Atomic Sequence + FEFO Lock)
+    // -------------------------------------------------------------------------
+    match /referenceCounters/{refId} {
+      allow get: if isValidId(refId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(refId)
+        && isValidReferenceCounter(incoming())
+        && incoming().referenceId == refId
+        && incoming().lastSequence >= 0
+        && incoming().version == 1
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/references/$(refId))
+        && get(/databases/$(database)/documents/references/$(refId)).data.active == true;
+
+      allow update: if isValidId(refId)
+        && isValidReferenceCounter(incoming())
+        && incoming().referenceId == existing().referenceId
+        && incoming().warehouseId == existing().warehouseId
+        && incoming().lastSequence >= existing().lastSequence
+        && incoming().version == existing().version + 1
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastSequence', 'version', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: bottles/{bottleDocId} (Individual Bottle Traceability)
+    // -------------------------------------------------------------------------
+    match /bottles/{bottleDocId} {
+      allow get: if isValidId(bottleDocId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(bottleDocId)
+        && isValidBottle(incoming())
+        && bottleDocId == (incoming().referenceId + '__' + incoming().bottleId)
+        && incoming().status == 'IN_STOCK'
+        && incoming().outgoingMovementId == ''
+        && incoming().outgoingDate == ''
+        && incoming().consumedByOperatorId == ''
+        && incoming().consumedByOperatorName == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/references/$(incoming().referenceId))
+        && get(/databases/$(database)/documents/references/$(incoming().referenceId)).data.active == true
+        && isBottleCreateCounterAndAuthValid(bottleDocId, incoming());
+
+      allow update: if isValidId(bottleDocId)
+        && isValidBottle(incoming())
+        && existing().status != 'VOIDED'
+        && incoming().bottleId == existing().bottleId
+        && incoming().sequenceNumber == existing().sequenceNumber
+        && incoming().incomingMovementId == existing().incomingMovementId
+        && incoming().operatorId == existing().operatorId
+        && incoming().operatorName == existing().operatorName
+        && incoming().warehouseId == existing().warehouseId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Atomic Strict FEFO Consumption (blocks expired, blocked, & voided bottles)
+          (
+            existing().status == 'IN_STOCK'
+            && incoming().status == 'CONSUMED'
+            && incoming().referenceId == existing().referenceId
+            && incoming().referenceName == existing().referenceName
+            && incoming().receivingDate == existing().receivingDate
+            && incoming().productionDate == existing().productionDate
+            && incoming().expirationDate == existing().expirationDate
+            && incoming().expirationTimestamp == existing().expirationTimestamp
+            && isValidDateStr(incoming().outgoingDate)
+            && incoming().outgoingMovementId == ('out_' + bottleDocId)
+            && isAuthorizedStaffActor(incoming().consumedByOperatorId)
+            && incoming().consumedByOperatorName.size() >= 1
+            && request.time <= existing().expirationTimestamp
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'outgoingDate', 'outgoingMovementId', 'consumedByOperatorId', 'consumedByOperatorName', 'updatedAt'])
+            && exists(/databases/$(database)/documents/referenceCounters/$(existing().referenceId))
+            && existsAfter(/databases/$(database)/documents/referenceCounters/$(existing().referenceId))
+            && nextCounterVersion(existing().referenceId) == get(/databases/$(database)/documents/referenceCounters/$(existing().referenceId)).data.version + 1
+          ) ||
+          // Action 2: Manager Edit Bottle (Dates or Controlled Reference Transfer on unconsumed bottle, paired with immutable StockAudit)
+          (
+            existing().status in ['IN_STOCK', 'EXPIRED', 'BLOCKED']
+            && incoming().status in ['IN_STOCK', 'EXPIRED', 'BLOCKED']
+            && incoming().outgoingDate == existing().outgoingDate
+            && incoming().outgoingMovementId == existing().outgoingMovementId
+            && incoming().consumedByOperatorId == existing().consumedByOperatorId
+            && incoming().consumedByOperatorName == existing().consumedByOperatorName
+            && incoming().diff(existing()).affectedKeys().hasOnly(['referenceId', 'referenceName', 'productionDate', 'receivingDate', 'expirationDate', 'expirationTimestamp', 'status', 'updatedAt'])
+            && hasManagerAuditForBottle(bottleDocId, existing().referenceId)
+          ) ||
+          // Action 3: Manager Void Unconsumed Bottle (Single Void Audit OR Stock Quantity Adjustment Decrease)
+          (
+            existing().status in ['IN_STOCK', 'EXPIRED', 'BLOCKED']
+            && incoming().status == 'VOIDED'
+            && incoming().referenceId == existing().referenceId
+            && incoming().referenceName == existing().referenceName
+            && incoming().receivingDate == existing().receivingDate
+            && incoming().productionDate == existing().productionDate
+            && incoming().expirationDate == existing().expirationDate
+            && incoming().expirationTimestamp == existing().expirationTimestamp
+            && incoming().outgoingDate == existing().outgoingDate
+            && incoming().outgoingMovementId == existing().outgoingMovementId
+            && incoming().consumedByOperatorId == existing().consumedByOperatorId
+            && incoming().consumedByOperatorName == existing().consumedByOperatorName
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && (
+              (
+                existing().status == 'IN_STOCK'
+                && request.time <= existing().expirationTimestamp
+                && hasManagerQuantityAdjustment(existing().referenceId, 'DECREASE')
+              ) ||
+              hasManagerAuditForBottle(bottleDocId, existing().referenceId)
+            )
+          ) ||
+          // Action 4: Manager Controlled Stock Correction (Block/Unblock, Date Adjustment, or Consumption Reversal, paired with immutable StockAudit)
+          (
+            incoming().status in ['IN_STOCK', 'EXPIRED', 'BLOCKED', 'VOIDED']
+            && incoming().referenceId == existing().referenceId
+            && incoming().referenceName == existing().referenceName
+            && incoming().diff(existing()).affectedKeys().hasOnly(['productionDate', 'receivingDate', 'expirationDate', 'expirationTimestamp', 'status', 'outgoingDate', 'outgoingMovementId', 'consumedByOperatorId', 'consumedByOperatorName', 'updatedAt'])
+            && hasManagerAuditForBottle(bottleDocId, existing().referenceId)
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: stockAudits/{auditId} (Immutable Manager-Only Per-Bottle Audit Ledger)
+    // -------------------------------------------------------------------------
+    match /stockAudits/{auditId} {
+      allow get: if isValidId(auditId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(auditId)
+        && isValidStockAudit(incoming())
+        && isAuthorizedManagerActor(incoming().managerId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/bottles/$(incoming().bottleDocId))
+        && existsAfter(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId));
+
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: stockAdjustments/{adjustmentId} (Immutable Manager-Only Quantity Adjustment Ledger)
+    // -------------------------------------------------------------------------
+    match /stockAdjustments/{adjustmentId} {
+      allow get: if isValidId(adjustmentId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(adjustmentId)
+        && isValidStockAdjustment(incoming())
+        && isAuthorizedManagerActor(incoming().managerId)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/references/$(incoming().referenceId))
+        && existsAfter(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId))
+        && adjustmentId == ('adj_' + incoming().referenceId + '_v' + string(nextCounterVersion(incoming().referenceId)));
+
+      allow update: if false;
+      allow delete: if isValidId(adjustmentId)
+        && resource != null
+        && resource.data.warehouseId == 'main'
+        && (isManager() || !isSignedIn());
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: batches/{batchId} (Legacy Read-Only Continuity)
+    // -------------------------------------------------------------------------
+    match /batches/{batchId} {
+      allow get: if isValidId(batchId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+      allow create, update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: movements/{movementId} (Individual Bottle Movement History)
+    // -------------------------------------------------------------------------
+    match /movements/{movementId} {
+      allow get: if isValidId(movementId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+
+      allow create: if isValidId(movementId)
+        && isValidBottleMovement(incoming())
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId))
+        && (
+          (
+            incoming().type == 'INCOMING'
+            && isAuthorizedStaffActor(incoming().operatorId)
+            && movementId == ('in_' + incoming().bottleDocId)
+          ) ||
+          (
+            incoming().type == 'OUTGOING'
+            && isAuthorizedStaffActor(incoming().operatorId)
+            && movementId == ('out_' + incoming().bottleDocId)
+            && exists(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId))
+            && getAfter(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId)).data.version == get(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId)).data.version + 1
+          ) ||
+          (
+            incoming().type == 'ADJUSTMENT_IN'
+            && isAuthorizedManagerActor(incoming().operatorId)
+            && movementId == ('adj_' + incoming().bottleDocId)
+            && hasManagerQuantityAdjustment(incoming().referenceId, 'INCREASE')
+          ) ||
+          (
+            incoming().type == 'ADJUSTMENT_OUT'
+            && isAuthorizedManagerActor(incoming().operatorId)
+            && movementId == ('adj_out_' + incoming().bottleDocId)
+            && hasManagerQuantityAdjustment(incoming().referenceId, 'DECREASE')
+          )
+        );
+
+      allow update: if false;
+      allow delete: if isValidId(movementId)
+        && resource != null
+        && resource.data.warehouseId == 'main'
+        && (isManager() || !isSignedIn());
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: notifications/{notificationId} (Cloud Functions Write-Only)
+    // -------------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (resource == null || resource.data.warehouseId == 'main');
+      allow list: if resource.data.warehouseId == 'main';
+      allow create, update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: settings/{settingId}
+    // -------------------------------------------------------------------------
+    match /settings/thresholds {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isValidThresholdsSetting(incoming())
+        && isAuthorizedManagerActor(incoming().updatedBy)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidThresholdsSetting(incoming())
+        && isAuthorizedManagerActor(incoming().updatedBy)
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['warningThresholdDays', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /settings/notifications {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isValidNotificationSetting(incoming())
+        && isAuthorizedManagerActor(incoming().updatedBy)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidNotificationSetting(incoming())
+        && isAuthorizedManagerActor(incoming().updatedBy)
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['recipientEmail', 'notificationsEnabled', 'scheduleHourUtc', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /settings/automation {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* SweetAlert2 industrial theme alignment */
+.swal2-popup.colastock-swal {
+  font-family: var(--font-sans);
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 1.5rem;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+}
+
+.swal2-popup.colastock-swal .swal2-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.swal2-popup.colastock-swal .swal2-html-container {
+  font-size: 0.875rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.swal2-popup.colastock-swal .swal2-confirm {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+}
+
+.swal2-popup.colastock-swal .swal2-confirm:hover {
+  background-color: #166534 !important;
+}
+
+.swal2-popup.colastock-swal .swal2-confirm.colastock-swal-danger {
+  background-color: #dc2626 !important;
+}
+
+.swal2-popup.colastock-swal .swal2-confirm.colastock-swal-danger:hover {
+  background-color: #b91c1c !important;
+}
+
+.swal2-popup.colastock-swal .swal2-cancel {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  font-size: 0.875rem !important;
+  padding: 0.625rem 1.25rem !important;
+}
+
+.swal2-popup.colastock-swal .swal2-cancel:hover {
+  background-color: #e2e8f0 !important;
+}
