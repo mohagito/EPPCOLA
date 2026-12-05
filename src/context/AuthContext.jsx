@@ -53,7 +53,11 @@ export function AuthProvider({ children }) {
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data?.authenticated || !data?.token) {
-        const message = data?.error || 'Incorrect PIN. Please try again.';
+        const message =
+          data?.error ||
+          (response.status === 404 || response.status >= 500
+            ? 'Verification service unavailable. Please redeploy or try again.'
+            : 'Incorrect PIN. Please try again.');
         setAuthError(message);
         return { ok: false, error: message };
       }
