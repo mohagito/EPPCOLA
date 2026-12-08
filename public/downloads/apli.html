@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Native APLI Label Project (.LAAX)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 960px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #161e2e;
+    }
+    p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .meta div strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #047857;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #065f46; }
+    .status {
+      font-size: 13px;
+      color: #047857;
+      font-weight: 500;
+    }
+    .previews {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 22px;
+    }
+    .preview-box h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .preview-box img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .single-img { max-width: 480px !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>COLA_MONTAROLE_UPE_2000_A1-A13.laax — Native APLI Label Project</h1>
+    <p>
+      Genuine binary <strong>HM DataFile Unic (.LAAX)</strong> project built directly for your APLI Label software on Windows.
+      Contains <strong>13 individual vector labels (A-1 through A-13)</strong> configured on your exact sheet template.
+    </p>
+
+    <div class="meta">
+      <div><strong>APLI Sheet Reference</strong>Ref. 01292 — 105,00 × 70,00 mm</div>
+      <div><strong>Page Grid</strong>A4 (210 × 297 mm) · 2 × 4 (8/page)</div>
+      <div><strong>Material Reference</strong>MONTAROLE UPE 2000</div>
+      <div><strong>Bottles Included</strong>13 individual layouts (A-1 → A-13)</div>
+    </div>
+
+    <div class="actions">
+      <button id="downloadBtn" class="btn" type="button">Download COLA_MONTAROLE_UPE_2000_A1-A13.laax</button>
+      <span id="status" class="status">Ready to download (156 KB)</span>
+    </div>
+
+    <div class="previews">
+      <div class="preview-box">
+        <h2>Single Label Preview — A-1 (105 × 70 mm)</h2>
+        <img class="single-img" src="./laax_single_A1_preview.png" alt="Single APLI Bottle Label A-1 Preview" />
+      </div>
+      <div class="preview-box">
+        <h2>Full 2-Page Print Layout — APLI Ref. 01292 (A-1 through A-13)</h2>
+        <img src="./laax_sheets_A1-A13_preview.png" alt="Full 2-Page APLI Ref. 01292 Sheet Preview" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILENAME = 'COLA_MONTAROLE_UPE_2000_A1-A13.laax';
+    const statusEl = document.getElementById('status');
+    const btn = document.getElementById('downloadBtn');
+
+    async function triggerDownload() {
+      statusEl.style.color = '#047857';
+      statusEl.textContent = 'Downloading...';
+      try {
+        const res = await fetch('./' + FILENAME, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        if (bytes.length < 38 || bytes[0] !== 0xff || bytes[1] !== 0xfe) {
+          throw new Error('Unexpected response format');
+        }
+        const blob = new Blob([buf], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        statusEl.textContent = 'Download started: ' + FILENAME + ' (' + buf.byteLength.toLocaleString() + ' bytes)';
+      } catch (err) {
+        statusEl.style.color = '#b91c1c';
+        statusEl.textContent = 'Download failed: ' + err.message;
+      }
+    }
+
+    btn.addEventListener('click', triggerDownload);
+  </script>
+</body>
+</html>

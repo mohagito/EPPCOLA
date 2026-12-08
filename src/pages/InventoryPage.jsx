@@ -79,9 +79,18 @@ const CORRECTION_OPTIONS = [
   },
 ];
 
+const STATUS_SORT_ORDER = {
+  [BOTTLE_STATUS.IN_STOCK]: 0,
+  [BOTTLE_STATUS.EXPIRED]: 1,
+  [BOTTLE_STATUS.BLOCKED]: 2,
+  [BOTTLE_STATUS.CONSUMED]: 3,
+  [BOTTLE_STATUS.VOIDED]: 4,
+};
+
 export function InventoryPage({ onNavigate, onConsumeReference }) {
   const { isManager, userProfile } = useAuth();
-  const { references, countersByRefId, bottles, warningThresholdDays, loading } = useWarehouse();
+  const { references, countersByRefId, bottles, warningThresholdDays, todayStr, loading } =
+    useWarehouse();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('IN_STOCK');
@@ -198,10 +207,10 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
         }
 
         visibleBottles = [...visibleBottles].sort((a, b) => {
-          if (
-            a.effectiveStatus === BOTTLE_STATUS.IN_STOCK &&
-            b.effectiveStatus === BOTTLE_STATUS.IN_STOCK
-          ) {
+          const rankA = STATUS_SORT_ORDER[a.effectiveStatus] ?? 99;
+          const rankB = STATUS_SORT_ORDER[b.effectiveStatus] ?? 99;
+          if (rankA !== rankB) return rankA - rankB;
+          if (a.effectiveStatus === BOTTLE_STATUS.IN_STOCK) {
             return compareFefoBottles(a, b);
           }
           return (a.sequenceNumber || 0) - (b.sequenceNumber || 0);
@@ -284,14 +293,14 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
             ? BOTTLE_STATUS.BLOCKED
             : BOTTLE_STATUS.IN_STOCK,
       },
-      getTodayDateStr(),
+      todayStr,
       warningThresholdDays
     );
-  }, [editingBottle, editExpDate, warningThresholdDays]);
+  }, [editingBottle, editExpDate, todayStr, warningThresholdDays]);
 
   async function handleSaveEditBottle(e) {
     e.preventDefault();
-    if (!editingBottle || !isManager) return;
+    if (!editingBottle || !isManager || savingEdit) return;
 
     const cleanReason = editReason.trim();
     if (cleanReason.length < 3) {
@@ -465,7 +474,7 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
 
   async function handleExecuteStockCorrection(e) {
     e.preventDefault();
-    if (!isManager) return;
+    if (!isManager || savingCorrection) return;
 
     const cleanReason = corrReason.trim();
     if (!corrRefId) {
@@ -643,10 +652,10 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
       adjEligibleInStockBottles,
       adjRefId,
       removeCount,
-      getTodayDateStr()
+      todayStr
     );
     setAdjSelectedDecreaseIds(selected.map((b) => b.id));
-  }, [adjustOpen, adjRefId, adjDifference, adjEligibleInStockBottles]);
+  }, [adjustOpen, adjRefId, adjDifference, adjEligibleInStockBottles, todayStr]);
 
   const adjPreviewGeneratedIds = useMemo(() => {
     if (!adjustOpen || adjDifference <= 0 || adjDifference > MAX_ADJUSTMENT_DELTA) return [];
@@ -683,7 +692,7 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
 
   async function handleExecuteAdjustStock(e) {
     e.preventDefault();
-    if (!isManager) return;
+    if (!isManager || savingAdjust) return;
 
     if (!adjRefId) {
       await showValidationError('Select a material reference.');
@@ -1149,9 +1158,15 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
                             group.blockedCount > 0 ||
                             group.voidedCount > 0) && (
                             <span className="ml-2 text-xs font-normal text-slate-500">
-                              ({group.expiredCount} exp
-                              {group.blockedCount > 0 ? `, ${group.blockedCount} blk` : ''}
-                              {group.voidedCount > 0 ? `, ${group.voidedCount} void` : ''})
+                              (
+                              {[
+                                group.expiredCount > 0 ? `${group.expiredCount} exp` : '',
+                                group.blockedCount > 0 ? `${group.blockedCount} blk` : '',
+                                group.voidedCount > 0 ? `${group.voidedCount} void` : '',
+                              ]
+                                .filter(Boolean)
+                                .join(', ')}
+                              )
                             </span>
                           )}
                         </td>
@@ -1489,11 +1504,14 @@ export function InventoryPage({ onNavigate, onConsumeReference }) {
                   }}
                   className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600"
                 >
-                  {activeReferences.map((ref) => (
-                    <option key={ref.id} value={ref.id}>
-                      {ref.name}
-                    </option>
-                  ))}
+                  {references
+                    .filter((ref) => ref.active || ref.id === editingBottle.referenceId)
+                    .map((ref) => (
+                      <option key={ref.id} value={ref.id}>
+                        {ref.name}
+                        {!ref.active ? ' (Inactive)' : ''}
+                      </option>
+                    ))}
                 </select>
 
                 {editRefId !== editingBottle.referenceId && (

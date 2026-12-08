@@ -27,24 +27,26 @@ import { ExpirationStatusLabel } from '../components/StatusIndicator.jsx';
 
 export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
   const { userProfile } = useAuth();
-  const { references, countersByRefId, warningThresholdDays } = useWarehouse();
+  const { references, countersByRefId, warningThresholdDays, todayStr } = useWarehouse();
 
   const activeReferences = useMemo(() => references.filter((r) => r.active), [references]);
 
-  const today = getTodayDateStr();
   const [referenceId, setReferenceId] = useState(preselectedRefId || '');
   const [quantity, setQuantity] = useState('');
-  const [productionDate, setProductionDate] = useState(today);
-  const [receivingDate, setReceivingDate] = useState(today);
-  const [expirationDate, setExpirationDate] = useState(() => addCalendarMonths(today, 6));
+  const [productionDate, setProductionDate] = useState(() => getTodayDateStr());
+  const [receivingDate, setReceivingDate] = useState(() => getTodayDateStr());
+  const [expirationDate, setExpirationDate] = useState(() => addCalendarMonths(getTodayDateStr(), 6));
   const [submitting, setSubmitting] = useState(false);
   const [lastReceivedBatch, setLastReceivedBatch] = useState(null);
   const [downloadingKey, setDownloadingKey] = useState('');
 
   useEffect(() => {
-    if (preselectedRefId) {
+    if (preselectedRefId && activeReferences.some((r) => r.id === preselectedRefId)) {
       setReferenceId(preselectedRefId);
-    } else if (!referenceId && activeReferences.length > 0) {
+    } else if (
+      activeReferences.length > 0 &&
+      (!referenceId || !activeReferences.some((r) => r.id === referenceId))
+    ) {
       setReferenceId(activeReferences[0].id);
     }
   }, [preselectedRefId, activeReferences, referenceId]);
@@ -69,8 +71,8 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
 
   const previewExpiration = useMemo(() => {
     if (!expirationDate) return null;
-    return getExpirationStatus(expirationDate, warningThresholdDays, 1);
-  }, [expirationDate, warningThresholdDays]);
+    return getExpirationStatus(expirationDate, warningThresholdDays, 1, todayStr);
+  }, [expirationDate, warningThresholdDays, todayStr]);
 
   const shelfLifeDays = useMemo(() => {
     if (!productionDate || !expirationDate) return null;
@@ -116,6 +118,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     const qty = Number(quantity);
 
     if (!selectedRef) {

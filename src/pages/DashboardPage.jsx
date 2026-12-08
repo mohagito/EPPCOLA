@@ -24,16 +24,18 @@ import { BOTTLE_STATUS, compareFefoBottles } from '../utils/bottleEngine.js';
 
 export function DashboardPage({ onNavigate }) {
   const { isManager } = useAuth();
-  const { references, bottles, movements, metrics, loading, dataError } =
+  const { references, bottles, movements, metrics, todayStr, loading, dataError } =
     useWarehouse();
 
   const stockByReference = useMemo(() => {
     const totals = new Map();
     references.forEach((ref) => {
-      totals.set(ref.id, {
-        name: ref.name,
-        bottles: 0,
-      });
+      if (ref.active) {
+        totals.set(ref.id, {
+          name: ref.name,
+          bottles: 0,
+        });
+      }
     });
 
     bottles.forEach((bottle) => {
@@ -51,7 +53,7 @@ export function DashboardPage({ onNavigate }) {
   }, [references, bottles]);
 
   const movementTrend = useMemo(() => {
-    const dates = getRecentDateRange(14);
+    const dates = getRecentDateRange(14, todayStr);
     const map = new Map(
       dates.map((d) => [
         d,
@@ -72,7 +74,7 @@ export function DashboardPage({ onNavigate }) {
     });
 
     return Array.from(map.values());
-  }, [movements]);
+  }, [movements, todayStr]);
 
   const expirationAlerts = useMemo(() => {
     return bottles

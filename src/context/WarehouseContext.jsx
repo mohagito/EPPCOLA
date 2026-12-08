@@ -40,6 +40,23 @@ export function WarehouseProvider({ children }) {
 
   const [loading, setLoading] = useState(true);
   const [dataError, setDataError] = useState(null);
+  const [todayStr, setTodayStr] = useState(() => getTodayDateStr());
+
+  // Automatically roll over local calendar date past midnight or when tab regains focus
+  useEffect(() => {
+    const syncDate = () => {
+      const current = getTodayDateStr();
+      setTodayStr((prev) => (prev === current ? prev : current));
+    };
+    const intervalId = window.setInterval(syncDate, 30_000);
+    window.addEventListener('focus', syncDate);
+    document.addEventListener('visibilitychange', syncDate);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', syncDate);
+      document.removeEventListener('visibilitychange', syncDate);
+    };
+  }, []);
 
   useEffect(() => {
     if (!authReady || !isActiveStaff || !userProfile) {
@@ -76,6 +93,7 @@ export function WarehouseProvider({ children }) {
       subscribeReferences(
         (items) => {
           setReferences(items);
+          setDataError(null);
           markReady('refs');
         },
         handleErr
@@ -83,6 +101,7 @@ export function WarehouseProvider({ children }) {
       subscribeBottles(
         (items) => {
           setBottles(items);
+          setDataError(null);
           markReady('bottles');
         },
         handleErr
@@ -95,6 +114,7 @@ export function WarehouseProvider({ children }) {
         userProfile,
         (items) => {
           setMovements(items);
+          setDataError(null);
           markReady('movements');
         },
         handleErr
@@ -176,6 +196,14 @@ export function WarehouseProvider({ children }) {
     });
   }, [stockAdjustments, referencesById]);
 
+  const bottleDocIdByRefAndBottleId = useMemo(() => {
+    const map = new Map();
+    bottles.forEach((b) => {
+      map.set(`${b.referenceId}::${b.bottleId}`, b.id);
+    });
+    return map;
+  }, [bottles]);
+
   const auditsByBottleDocId = useMemo(() => {
     const map = new Map();
     stockAudits.forEach((audit) => {
@@ -187,7 +215,9 @@ export function WarehouseProvider({ children }) {
     enrichedStockAdjustments.forEach((adj) => {
       const ids = Array.isArray(adj.affectedBottleIds) ? adj.affectedBottleIds : [];
       ids.forEach((bottleId) => {
-        const docId = `${adj.referenceId}__${bottleId}`;
+        const docId =
+          bottleDocIdByRefAndBottleId.get(`${adj.referenceId}::${bottleId}`) ||
+          `${adj.referenceId}__${bottleId}`;
         const list = map.get(docId) || [];
         list.push({
           id: `${adj.id}_${bottleId}`,
@@ -221,11 +251,10 @@ export function WarehouseProvider({ children }) {
       map.set(key, list);
     }
     return map;
-  }, [stockAudits, enrichedStockAdjustments]);
+  }, [stockAudits, enrichedStockAdjustments, bottleDocIdByRefAndBottleId]);
 
   // Enrich every individual bottle with live reference name, effective status, movements, and audit history
   const enrichedBottles = useMemo(() => {
-    const todayStr = getTodayDateStr();
     return bottles.map((bottle) => {
       const liveRef = referencesById.get(bottle.referenceId);
       const statusInfo = computeBottleEffectiveStatus(bottle, todayStr, warningThresholdDays);
@@ -244,7 +273,7 @@ export function WarehouseProvider({ children }) {
         auditHistory,
       };
     });
-  }, [bottles, referencesById, movementsById, auditsByBottleDocId, warningThresholdDays]);
+  }, [bottles, referencesById, movementsById, auditsByBottleDocId, warningThresholdDays, todayStr]);
 
   // Enrich movements with live reference name
   const enrichedMovements = useMemo(() => {
@@ -260,8 +289,6 @@ export function WarehouseProvider({ children }) {
   // Real-time KPI calculations derived strictly from individual Firestore bottle & movement records.
   // VOIDED bottles are strictly excluded from available stock and alert counts.
   const metrics = useMemo(() => {
-    const todayStr = getTodayDateStr();
-
     let totalBottlesInStock = 0;
     let eligibleFefoBottles = 0;
     let nearExpirationBottles = 0;
@@ -315,13 +342,14 @@ export function WarehouseProvider({ children }) {
       voidedBottlesTotal,
       alertBottlesCount: expiredBottles + nearExpirationBottles,
     };
-  }, [enrichedBottles, enrichedMovements, references]);
+  }, [enrichedBottles, enrichedMovements, references, todayStr]);
 
   return (
     <WarehouseContext.Provider
       value={{
         references,
         referencesById,
+        referenceCounters,
         countersByRefId,
         bottles: enrichedBottles,
         movements: enrichedMovements,
@@ -333,6 +361,7 @@ export function WarehouseProvider({ children }) {
         notifications,
         users,
         metrics,
+        todayStr,
         loading,
         dataError,
       }}

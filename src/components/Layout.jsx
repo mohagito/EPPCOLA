@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertCircle,
   ArrowDownToLine,
   ArrowUpFromLine,
   Clock,
@@ -39,7 +40,7 @@ const PAGE_TITLES = {
 
 export function Layout({ activePage, onNavigate, children }) {
   const { userProfile, isManager, signOutUser } = useAuth();
-  const { metrics } = useWarehouse();
+  const { metrics, dataError } = useWarehouse();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const visibleNav = NAV_ITEMS.filter((item) => !item.managerOnly || isManager);
@@ -228,6 +229,15 @@ export function Layout({ activePage, onNavigate, children }) {
 
         {/* Scrollable page body with bottom space for mobile tab bar */}
         <main className="flex-1 px-3 py-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto">
+          {dataError && (
+            <div className="mb-4 bg-white border border-red-200 rounded-xl p-4 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-slate-900">Data Sync Issue</h2>
+                <p className="text-xs sm:text-sm text-slate-600 mt-0.5 break-words">{dataError}</p>
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

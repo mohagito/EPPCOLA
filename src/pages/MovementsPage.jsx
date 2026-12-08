@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react';
-import { CheckSquare, ChevronLeft, ChevronRight, Download, Search, Square, Trash2 } from 'lucide-react';
+import {
+  CheckSquare,
+  ChevronLeft,
+  ChevronRight,
+  DatabaseBackup,
+  Download,
+  FileJson,
+  Search,
+  Square,
+  Trash2,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useWarehouse } from '../context/WarehouseContext.jsx';
 import {
@@ -7,7 +17,12 @@ import {
   deleteStockAdjustmentRecords,
 } from '../services/warehouseService.js';
 import { TableSkeleton } from '../components/LoadingSkeleton.jsx';
-import { formatDisplayDate, formatTimestamp } from '../utils/dates.js';
+import { dateToLocalDateStr, formatDisplayDate, formatTimestamp, getTodayDateStr } from '../utils/dates.js';
+import {
+  downloadSafeCsv,
+  exportWarehouseBackupExcel,
+  exportWarehouseBackupJson,
+} from '../utils/dataBackup.js';
 import {
   confirmDeleteHistoryRecords,
   showSuccessAlert,
@@ -31,7 +46,17 @@ function getMovementMeta(type) {
 
 export function MovementsPage() {
   const { isManager, userProfile } = useAuth();
-  const { references, movements, stockAdjustments = [], loading } = useWarehouse();
+  const {
+    references,
+    referenceCounters = [],
+    bottles = [],
+    movements,
+    stockAdjustments = [],
+    stockAudits = [],
+    metrics,
+    warningThresholdDays,
+    loading,
+  } = useWarehouse();
 
   const [search, setSearch] = useState('');
   const [referenceFilter, setReferenceFilter] = useState('ALL');
@@ -41,6 +66,7 @@ export function MovementsPage() {
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
   const [removing, setRemoving] = useState(false);
+  const [exportingBackup, setExportingBackup] = useState(false);
 
   const isAdjustmentsView = typeFilter === 'ADJUSTMENTS';
 
@@ -68,10 +94,7 @@ export function MovementsPage() {
     const q = search.trim().toLowerCase();
     return stockAdjustments.filter((adj) => {
       if (referenceFilter !== 'ALL' && adj.referenceId !== referenceFilter) return false;
-      const createdDateStr =
-        typeof adj.createdAt?.toDate === 'function'
-          ? adj.createdAt.toDate().toISOString().slice(0, 10)
-          : '';
+      const createdDateStr = dateToLocalDateStr(adj.createdAt);
       if (dateFrom && createdDateStr && createdDateStr < dateFrom) return false;
       if (dateTo && createdDateStr && createdDateStr > dateTo) return false;
       if (!q) return true;
@@ -188,7 +211,7 @@ export function MovementsPage() {
         a.managerName,
         formatTimestamp(a.createdAt),
       ]);
-      filename = `colastock-stock-adjustments-${new Date().toISOString().slice(0, 10)}.csv`;
+      filename = `colastock-stock-adjustments-${getTodayDateStr()}.csv`;
     } else {
       header = [
         'Movement ID',
@@ -215,20 +238,55 @@ export function MovementsPage() {
           formatTimestamp(m.createdAt),
         ];
       });
-      filename = `colastock-bottle-movements-${new Date().toISOString().slice(0, 10)}.csv`;
+      filename = `colastock-bottle-movements-${getTodayDateStr()}.csv`;
     }
 
-    const csv = [header, ...rows]
-      .map((cols) => cols.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
+    downloadSafeCsv(header, rows, filename);
+  }
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.click();
-    URL.revokeObjectURL(url);
+  async function handleExportFullExcelBackup() {
+    if (!isManager || exportingBackup) return;
+    setExportingBackup(true);
+    try {
+      const { filename } = await exportWarehouseBackupExcel({
+        references,
+        bottles,
+        movements,
+        stockAdjustments,
+        stockAudits,
+        metrics,
+        warningThresholdDays,
+      });
+      await showSuccessAlert(
+        'Full Backup Downloaded',
+        `Saved ${filename} with Summary, Current Stock, All Bottles, Movements, Stock Adjustments, and Audit Trail.`
+      );
+    } catch (error) {
+      await showSystemError('Backup Export Failed', error);
+    } finally {
+      setExportingBackup(false);
+    }
+  }
+
+  async function handleExportFullJsonBackup() {
+    if (!isManager || exportingBackup) return;
+    try {
+      const { filename } = exportWarehouseBackupJson({
+        references,
+        referenceCounters,
+        bottles,
+        movements,
+        stockAdjustments,
+        stockAudits,
+        warningThresholdDays,
+      });
+      await showSuccessAlert(
+        'JSON Snapshot Saved',
+        `Downloaded complete archive ${filename} (${bottles.length} bottles, ${movements.length} movements).`
+      );
+    } catch (error) {
+      await showSystemError('JSON Backup Failed', error);
+    }
   }
 
   if (loading) {
@@ -269,11 +327,36 @@ export function MovementsPage() {
               type="button"
               onClick={handleExportCsv}
               disabled={activeList.length === 0}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+              title="Export filtered table to CSV"
             >
               <Download className="w-4 h-4" />
               CSV
             </button>
+            {isManager && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleExportFullExcelBackup}
+                  disabled={exportingBackup}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  title="Download complete multi-sheet Excel backup of all stock, bottles, movements, adjustments, and audits"
+                >
+                  <DatabaseBackup className="w-4 h-4" />
+                  {exportingBackup ? 'Backing up...' : 'Backup (.xlsx)'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportFullJsonBackup}
+                  disabled={exportingBackup}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  title="Download lossless JSON data archive"
+                >
+                  <FileJson className="w-4 h-4 text-slate-500" />
+                  JSON
+                </button>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">

@@ -18,14 +18,12 @@ import { BottleStatusLabel } from '../components/StatusIndicator.jsx';
 
 export function OutgoingStockPage({ preselectedRefId = '' }) {
   const { userProfile } = useAuth();
-  const { references, bottles } = useWarehouse();
+  const { references, bottles, todayStr } = useWarehouse();
 
   const [referenceId, setReferenceId] = useState(preselectedRefId || '');
   const [quantity, setQuantity] = useState('');
-  const [consumptionDate, setConsumptionDate] = useState(getTodayDateStr());
+  const [consumptionDate, setConsumptionDate] = useState(() => getTodayDateStr());
   const [submitting, setSubmitting] = useState(false);
-
-  const todayStr = getTodayDateStr();
 
   const eligibleCountByRefId = useMemo(() => {
     const map = new Map();
@@ -81,6 +79,7 @@ export function OutgoingStockPage({ preselectedRefId = '' }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
 
     if (!selectedRef) {
       await showValidationError('Select a reference first.');

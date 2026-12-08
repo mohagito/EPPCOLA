@@ -423,6 +423,7 @@ export async function executeStrictFefoConsumptionInTransaction(tx, adapter, par
   }
 
   const nowTs = adapter.makeTimestamp();
+  const nextVersion = counter.version + 1;
 
   adapter.setCounter(
     tx,
@@ -430,7 +431,7 @@ export async function executeStrictFefoConsumptionInTransaction(tx, adapter, par
     {
       referenceId,
       lastSequence: counter.lastSequence,
-      version: counter.version + 1,
+      version: nextVersion,
       warehouseId,
       updatedAt: nowTs,
     },
@@ -440,7 +441,7 @@ export async function executeStrictFefoConsumptionInTransaction(tx, adapter, par
   const consumedRecords = [];
 
   for (const bottle of chosen) {
-    const movementId = `out_${bottle.id}`;
+    const movementId = `out_${bottle.id}_v${nextVersion}`;
     const movementCode = adapter.makeMovementCode('OUTGOING');
 
     adapter.updateBottleConsumed(tx, bottle.id, {
@@ -573,8 +574,11 @@ export async function executeEditBottleInTransaction(tx, adapter, params) {
   }
 
   const targetRef = await adapter.getReference(tx, targetReferenceId);
-  if (!targetRef || targetRef.active !== true) {
-    throw new Error('Target reference does not exist or is inactive.');
+  if (!targetRef) {
+    throw new Error('Target reference does not exist.');
+  }
+  if (isReferenceChanged && targetRef.active !== true) {
+    throw new Error('Cannot transfer a bottle to an inactive reference.');
   }
 
   const sourceCounter = await adapter.getCounter(tx, bottle.referenceId);

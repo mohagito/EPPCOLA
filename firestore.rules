@@ -342,7 +342,6 @@ service cloud.firestore {
         && data.referenceName is string && data.referenceName.size() >= 1 && data.referenceName.size() <= 80
         && isValidId(data.bottleDocId)
         && isValidBottleId(data.bottleId)
-        && data.bottleDocId == (data.referenceId + '__' + data.bottleId)
         && data.quantity is int && data.quantity == 1
         && isValidDateStr(data.movementDate)
         && isValidId(data.operatorId)
@@ -417,6 +416,7 @@ service cloud.firestore {
 
       allow update: if isValidId(refId)
         && isValidReference(incoming())
+        && (isManager() || !isSignedIn())
         && incoming().createdBy == existing().createdBy
         && incoming().createdAt == existing().createdAt
         && incoming().warehouseId == existing().warehouseId
@@ -498,7 +498,10 @@ service cloud.firestore {
             && incoming().expirationDate == existing().expirationDate
             && incoming().expirationTimestamp == existing().expirationTimestamp
             && isValidDateStr(incoming().outgoingDate)
-            && incoming().outgoingMovementId == ('out_' + bottleDocId)
+            && (
+              incoming().outgoingMovementId == ('out_' + bottleDocId) ||
+              incoming().outgoingMovementId == ('out_' + bottleDocId + '_v' + string(nextCounterVersion(existing().referenceId)))
+            )
             && isAuthorizedStaffActor(incoming().consumedByOperatorId)
             && incoming().consumedByOperatorName.size() >= 1
             && request.time <= existing().expirationTimestamp
@@ -516,6 +519,7 @@ service cloud.firestore {
             && incoming().consumedByOperatorId == existing().consumedByOperatorId
             && incoming().consumedByOperatorName == existing().consumedByOperatorName
             && incoming().diff(existing()).affectedKeys().hasOnly(['referenceId', 'referenceName', 'productionDate', 'receivingDate', 'expirationDate', 'expirationTimestamp', 'status', 'updatedAt'])
+            && exists(/databases/$(database)/documents/references/$(incoming().referenceId))
             && hasManagerAuditForBottle(bottleDocId, existing().referenceId)
           ) ||
           // Action 3: Manager Void Unconsumed Bottle (Single Void Audit OR Stock Quantity Adjustment Decrease)
@@ -619,24 +623,35 @@ service cloud.firestore {
           (
             incoming().type == 'INCOMING'
             && isAuthorizedStaffActor(incoming().operatorId)
+            && incoming().bottleDocId == (incoming().referenceId + '__' + incoming().bottleId)
             && movementId == ('in_' + incoming().bottleDocId)
           ) ||
           (
             incoming().type == 'OUTGOING'
             && isAuthorizedStaffActor(incoming().operatorId)
-            && movementId == ('out_' + incoming().bottleDocId)
+            && (
+              movementId == ('out_' + incoming().bottleDocId) ||
+              movementId == ('out_' + incoming().bottleDocId + '_v' + string(nextCounterVersion(incoming().referenceId)))
+            )
+            && exists(/databases/$(database)/documents/bottles/$(incoming().bottleDocId))
+            && get(/databases/$(database)/documents/bottles/$(incoming().bottleDocId)).data.referenceId == incoming().referenceId
+            && get(/databases/$(database)/documents/bottles/$(incoming().bottleDocId)).data.bottleId == incoming().bottleId
             && exists(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId))
             && getAfter(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId)).data.version == get(/databases/$(database)/documents/referenceCounters/$(incoming().referenceId)).data.version + 1
           ) ||
           (
             incoming().type == 'ADJUSTMENT_IN'
             && isAuthorizedManagerActor(incoming().operatorId)
+            && incoming().bottleDocId == (incoming().referenceId + '__' + incoming().bottleId)
             && movementId == ('adj_' + incoming().bottleDocId)
             && hasManagerQuantityAdjustment(incoming().referenceId, 'INCREASE')
           ) ||
           (
             incoming().type == 'ADJUSTMENT_OUT'
             && isAuthorizedManagerActor(incoming().operatorId)
+            && exists(/databases/$(database)/documents/bottles/$(incoming().bottleDocId))
+            && get(/databases/$(database)/documents/bottles/$(incoming().bottleDocId)).data.referenceId == incoming().referenceId
+            && get(/databases/$(database)/documents/bottles/$(incoming().bottleDocId)).data.bottleId == incoming().bottleId
             && movementId == ('adj_out_' + incoming().bottleDocId)
             && hasManagerQuantityAdjustment(incoming().referenceId, 'DECREASE')
           )

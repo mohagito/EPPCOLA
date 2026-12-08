@@ -4,14 +4,23 @@ const MS_PER_DAY = 86_400_000;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * Converts a Date or Firestore Timestamp into a local calendar YYYY-MM-DD string.
+ */
+export function dateToLocalDateStr(input) {
+  if (!input) return '';
+  const date = typeof input.toDate === 'function' ? input.toDate() : new Date(input);
+  if (Number.isNaN(date.getTime())) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * Returns the local calendar date formatted as YYYY-MM-DD.
  */
 export function getTodayDateStr() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return dateToLocalDateStr(new Date());
 }
 
 /**
@@ -72,8 +81,13 @@ export function diffCalendarDays(targetDateStr, referenceDateStr = getTodayDateS
  * - NEAR_EXPIRATION when 0 <= daysRemaining <= warningThresholdDays
  * - SAFE when daysRemaining > warningThresholdDays
  */
-export function getExpirationStatus(expirationDateStr, warningThresholdDays = 30, remainingQty = 1) {
-  const daysRemaining = diffCalendarDays(expirationDateStr);
+export function getExpirationStatus(
+  expirationDateStr,
+  warningThresholdDays = 30,
+  remainingQty = 1,
+  referenceDateStr = getTodayDateStr()
+) {
+  const daysRemaining = diffCalendarDays(expirationDateStr, referenceDateStr);
 
   if (remainingQty <= 0) {
     return {
@@ -151,9 +165,8 @@ export function formatTimestamp(ts) {
 /**
  * Generates an array of the last N calendar date strings (YYYY-MM-DD) in ascending order.
  */
-export function getRecentDateRange(days = 14) {
-  const todayStr = getTodayDateStr();
-  const todayMs = parseCalendarDateUTC(todayStr);
+export function getRecentDateRange(days = 14, referenceDateStr = getTodayDateStr()) {
+  const todayMs = parseCalendarDateUTC(referenceDateStr);
   const dates = [];
   for (let i = days - 1; i >= 0; i -= 1) {
     const d = new Date(todayMs - i * MS_PER_DAY);

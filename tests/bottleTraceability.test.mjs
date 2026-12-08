@@ -617,7 +617,7 @@ test('9. Complete individual bottle traceability & immutable history preservatio
   const a1 = store.bottles.get('ref-007__A-1');
   assert.equal(a1.status, BOTTLE_STATUS.CONSUMED);
   assert.equal(a1.incomingMovementId, 'in_ref-007__A-1');
-  assert.equal(a1.outgoingMovementId, 'out_ref-007__A-1');
+  assert.equal(a1.outgoingMovementId, 'out_ref-007__A-1_v2');
 });
 
 test('10. Concurrent outgoing operations without double consumption or negative stock', async () => {
@@ -1036,7 +1036,7 @@ test('18. [Manager Test 8] Original incoming movements remain unchanged after ed
   );
 
   // Consume A-2 then reverse consumption via Stock Correction
-  await store.runTransaction((tx, adapter) =>
+  const consumeRes = await store.runTransaction((tx, adapter) =>
     executeStrictFefoConsumptionInTransaction(tx, adapter, {
       referenceId: 'ref-001',
       quantity: 1,
@@ -1046,6 +1046,8 @@ test('18. [Manager Test 8] Original incoming movements remain unchanged after ed
       operatorName: 'Warehouse Operator',
     })
   );
+  const consumedMoveId = consumeRes.consumedBottles[0].outgoingMovementId;
+  assert.equal(consumedMoveId, 'out_ref-001__A-2_v4');
   await store.runTransaction((tx, adapter) =>
     executeStockCorrectionInTransaction(tx, adapter, {
       referenceId: 'ref-001',
@@ -1060,7 +1062,7 @@ test('18. [Manager Test 8] Original incoming movements remain unchanged after ed
   assert.deepEqual(store.movements.get('in_ref-001__A-1'), originalMovementA1);
   assert.deepEqual(store.movements.get('in_ref-001__A-2'), originalMovementA2);
   // Historical outgoing movement for A-2 is also preserved
-  assert.ok(store.movements.has('out_ref-001__A-2'));
+  assert.ok(store.movements.has(consumedMoveId));
 });
 
 test('19. [Manager Test 9] Every edit, void, and stock correction creates an immutable audit record', async () => {
@@ -1980,3 +1982,166 @@ test('32. [Adjust Stock 10] Concurrent stock adjustments and consumptions serial
       .every((b) => b.outgoingMovementId === '')
   );
 });
+
+test('33. Consumption reversal followed by re-consumption creates unique versioned movement IDs without collision', async () => {
+  const store = new TransactionalMemoryStore();
+  store.seedReference('ref-001', 'MONTAROLE UPE 2000');
+
+  await store.runTransaction((tx, adapter) =>
+    executeIncomingBottlesInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      quantity: 3,
+      productionDate: '2026-03-01',
+      receivingDate: '2026-03-02',
+      expirationDate: '2026-09-01',
+      operatorId: 'test-manager-01',
+      operatorName: 'Warehouse Manager',
+    })
+  );
+
+  // First consumption of A-1
+  const firstOut = await store.runTransaction((tx, adapter) =>
+    executeStrictFefoConsumptionInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      quantity: 1,
+      consumptionDate: '2026-03-10',
+      todayStr: '2026-03-10',
+      operatorId: 'test-operator-01',
+      operatorName: 'Warehouse Operator',
+    })
+  );
+  assert.equal(firstOut.consumedBottles[0].bottleId, 'A-1');
+  const firstMoveId = firstOut.consumedBottles[0].outgoingMovementId;
+  assert.ok(store.movements.has(firstMoveId));
+
+  // Reverse erroneous consumption of A-1 back to IN_STOCK
+  await store.runTransaction((tx, adapter) =>
+    executeStockCorrectionInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      bottleDocIds: ['ref-001__A-1'],
+      correctionSubType: CORRECTION_SUBTYPE.CONSUMPTION_REVERSAL,
+      reason: 'Operator scanned wrong reference bottle',
+      actor: MANAGER_ACTOR,
+    })
+  );
+  assert.equal(store.bottles.get('ref-001__A-1').status, BOTTLE_STATUS.IN_STOCK);
+  assert.equal(store.bottles.get('ref-001__A-1').outgoingMovementId, '');
+
+  // Re-consume A-1 later — must NOT collide with firstMoveId
+  const secondOut = await store.runTransaction((tx, adapter) =>
+    executeStrictFefoConsumptionInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      quantity: 1,
+      consumptionDate: '2026-03-12',
+      todayStr: '2026-03-12',
+      operatorId: 'test-operator-01',
+      operatorName: 'Warehouse Operator',
+    })
+  );
+  assert.equal(secondOut.consumedBottles[0].bottleId, 'A-1');
+  const secondMoveId = secondOut.consumedBottles[0].outgoingMovementId;
+  assert.notEqual(secondMoveId, firstMoveId);
+  assert.ok(store.movements.has(firstMoveId));
+  assert.ok(store.movements.has(secondMoveId));
+});
+
+test('34. Cross-reference bottle transfer remains consumable and adjustable in target reference', async () => {
+  const store = new TransactionalMemoryStore();
+  store.seedReference('ref-001', 'REF ALPHA');
+  store.seedReference('ref-002', 'REF BETA');
+
+  await store.runTransaction((tx, adapter) =>
+    executeIncomingBottlesInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      quantity: 2,
+      productionDate: '2026-03-01',
+      receivingDate: '2026-03-02',
+      expirationDate: '2026-09-01',
+      operatorId: 'test-manager-01',
+      operatorName: 'Warehouse Manager',
+    })
+  );
+
+  // Transfer A-1 from ref-001 to ref-002
+  await store.runTransaction((tx, adapter) =>
+    executeEditBottleInTransaction(tx, adapter, {
+      bottleDocId: 'ref-001__A-1',
+      referenceId: 'ref-002',
+      productionDate: '2026-03-01',
+      receivingDate: '2026-03-02',
+      expirationDate: '2026-09-01',
+      reason: 'Mislabelled under wrong product during receiving',
+      actor: MANAGER_ACTOR,
+      explicitReferenceChangeConfirmed: true,
+    })
+  );
+
+  // Consume transferred bottle under ref-002
+  const outRes = await store.runTransaction((tx, adapter) =>
+    executeStrictFefoConsumptionInTransaction(tx, adapter, {
+      referenceId: 'ref-002',
+      quantity: 1,
+      consumptionDate: '2026-03-15',
+      todayStr: '2026-03-15',
+      operatorId: 'test-operator-01',
+      operatorName: 'Warehouse Operator',
+    })
+  );
+  assert.equal(outRes.consumedBottles.length, 1);
+  assert.equal(outRes.consumedBottles[0].id, 'ref-001__A-1');
+  assert.equal(outRes.consumedBottles[0].referenceId, 'ref-002');
+});
+
+test('35. In-place date edit is allowed on an inactive reference, while transferring to an inactive reference is blocked', async () => {
+  const store = new TransactionalMemoryStore();
+  store.seedReference('ref-001', 'LEGACY PRODUCT', true);
+  store.seedReference('ref-002', 'ARCHIVED TARGET', false);
+
+  await store.runTransaction((tx, adapter) =>
+    executeIncomingBottlesInTransaction(tx, adapter, {
+      referenceId: 'ref-001',
+      quantity: 1,
+      productionDate: '2026-03-01',
+      receivingDate: '2026-03-02',
+      expirationDate: '2026-09-01',
+      operatorId: 'test-manager-01',
+      operatorName: 'Warehouse Manager',
+    })
+  );
+
+  // Deactivate ref-001
+  store.seedReference('ref-001', 'LEGACY PRODUCT', false);
+
+  // Editing dates in-place on inactive ref-001 must succeed
+  const edited = await store.runTransaction((tx, adapter) =>
+    executeEditBottleInTransaction(tx, adapter, {
+      bottleDocId: 'ref-001__A-1',
+      referenceId: 'ref-001',
+      productionDate: '2026-03-05',
+      receivingDate: '2026-03-06',
+      expirationDate: '2026-09-05',
+      reason: 'Corrected supplier label date',
+      actor: MANAGER_ACTOR,
+    })
+  );
+  assert.equal(edited.bottle.expirationDate, '2026-09-05');
+
+  // Transferring to inactive ref-002 must still be rejected
+  await assert.rejects(
+    () =>
+      store.runTransaction((tx, adapter) =>
+        executeEditBottleInTransaction(tx, adapter, {
+          bottleDocId: 'ref-001__A-1',
+          referenceId: 'ref-002',
+          productionDate: '2026-03-05',
+          receivingDate: '2026-03-06',
+          expirationDate: '2026-09-05',
+          reason: 'Should fail on inactive target',
+          actor: MANAGER_ACTOR,
+          explicitReferenceChangeConfirmed: true,
+        })
+      ),
+    /Cannot transfer a bottle to an inactive reference/
+  );
+});
+

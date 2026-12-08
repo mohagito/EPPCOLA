@@ -71,6 +71,7 @@ export function ReferencesPage() {
 
   async function handleAddReference(e) {
     e.preventDefault();
+    if (creating) return;
     const cleanName = newName.trim();
 
     if (!cleanName) {
@@ -90,6 +91,7 @@ export function ReferencesPage() {
         code: internalCode,
         name: cleanName,
         managerUid: userProfile.uid,
+        userProfile,
       });
       setNewName('');
       await showSuccessAlert('Reference Added', `${cleanName} is now active.`);
@@ -106,10 +108,19 @@ export function ReferencesPage() {
   }
 
   async function handleSaveEdit(ref) {
+    if (savingId) return;
     const cleanName = editName.trim();
 
     if (!cleanName) {
       await showValidationError('Reference name cannot be empty.');
+      return;
+    }
+    if (
+      references.some(
+        (r) => r.id !== ref.id && r.name.trim().toUpperCase() === cleanName.toUpperCase()
+      )
+    ) {
+      await showValidationError(`Another reference named "${cleanName}" already exists.`);
       return;
     }
 
@@ -119,6 +130,7 @@ export function ReferencesPage() {
         code: ref.code,
         name: cleanName,
         active: ref.active,
+        userProfile,
       });
       setEditingId(null);
       await showSuccessAlert('Reference Updated', `Saved changes to ${cleanName}.`);
@@ -130,6 +142,7 @@ export function ReferencesPage() {
   }
 
   async function handleToggleActive(ref) {
+    if (savingId) return;
     const nextState = !ref.active;
     const confirmed = await confirmAction({
       title: nextState ? `Reactivate ${ref.name}?` : `Deactivate ${ref.name}?`,
@@ -147,6 +160,7 @@ export function ReferencesPage() {
         code: ref.code,
         name: ref.name,
         active: nextState,
+        userProfile,
       });
       await showSuccessAlert(
         nextState ? 'Reference Reactivated' : 'Reference Deactivated',

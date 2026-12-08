@@ -257,11 +257,7 @@ export function subscribeBottles(onData, onError) {
 
 export function subscribeMovements(userProfile, onData, onError) {
   const path = 'movements';
-  const constraints = [where('warehouseId', '==', WAREHOUSE_ID)];
-  if (userProfile.role !== 'MANAGER') {
-    constraints.push(where('operatorId', '==', userProfile.uid));
-  }
-  const q = query(collection(db, path), ...constraints);
+  const q = query(collection(db, path), where('warehouseId', '==', WAREHOUSE_ID));
 
   return onSnapshot(
     q,
@@ -1107,7 +1103,10 @@ export async function executeStockQuantityAdjustment({
   }
 }
 
-export async function createReference({ code, name, managerUid }) {
+export async function createReference({ code, name, managerUid, userProfile = null }) {
+  if (userProfile) {
+    assertManagerAuthorized(userProfile);
+  }
   const cleanCode = clampText(code, 32, '').toUpperCase();
   const cleanName = clampText(name, 80, '');
 
@@ -1135,7 +1134,10 @@ export async function createReference({ code, name, managerUid }) {
   }
 }
 
-export async function updateReference(refId, { code, name, active }) {
+export async function updateReference(refId, { code, name, active, userProfile = null }) {
+  if (userProfile) {
+    assertManagerAuthorized(userProfile);
+  }
   const cleanCode = clampText(code, 32, '').toUpperCase();
   const cleanName = clampText(name, 80, '');
 
