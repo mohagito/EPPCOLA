@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { CheckSquare, Download, FileSpreadsheet, Square, X } from 'lucide-react';
+import { CheckSquare, Download, FileText, Square, X } from 'lucide-react';
 import { formatDisplayDate } from '../utils/dates.js';
 import {
-  downloadBottleLabelsExcel,
-  downloadSingleLabelExcelBatch,
-  LABEL_SPEC,
-  splitBottlesIntoLabelBatches,
-} from '../utils/excelLabels.js';
+  downloadBottleLabelsPdf,
+  downloadSingleLabelPdfBatch,
+  PDF_LABEL_SPEC,
+  splitBottlesIntoPdfBatches,
+} from '../utils/pdfLabels.js';
 import { showSystemError } from '../utils/alerts.js';
 
 export function LabelExportModal({ open, title, bottles = [], onClose }) {
@@ -17,8 +17,7 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
 
   const validKeySet = useMemo(() => new Set(bottles.map(bottleKey)), [bottles]);
   const effectiveSelectedKeys = useMemo(() => {
-    const filtered = selectedIds.filter((k) => validKeySet.has(k));
-    return filtered;
+    return selectedIds.filter((k) => validKeySet.has(k));
   }, [selectedIds, validKeySet]);
   const selectedKeySet = useMemo(() => new Set(effectiveSelectedKeys), [effectiveSelectedKeys]);
 
@@ -28,7 +27,7 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
   );
 
   const batches = useMemo(
-    () => splitBottlesIntoLabelBatches(selectedBottles),
+    () => splitBottlesIntoPdfBatches(selectedBottles),
     [selectedBottles]
   );
 
@@ -58,9 +57,9 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
     if (selectedBottles.length === 0 || downloadingKey) return;
     setDownloadingKey('ALL');
     try {
-      await downloadBottleLabelsExcel(selectedBottles);
+      await downloadBottleLabelsPdf(selectedBottles);
     } catch (error) {
-      await showSystemError('Excel Label Export Failed', error);
+      await showSystemError('PDF Label Export Failed', error);
     } finally {
       setDownloadingKey('');
     }
@@ -71,9 +70,9 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
     const key = `PART_${batch.partNumber}`;
     setDownloadingKey(key);
     try {
-      await downloadSingleLabelExcelBatch(batch);
+      await downloadSingleLabelPdfBatch(batch);
     } catch (error) {
-      await showSystemError('Excel Label Export Failed', error);
+      await showSystemError('PDF Label Export Failed', error);
     } finally {
       setDownloadingKey('');
     }
@@ -92,10 +91,10 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-slate-900 truncate">
-              {title || 'Download Bottle Labels (.xlsx)'}
+              {title || 'Download Bottle Labels (PDF)'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              {LABEL_SPEC.widthMm} × {LABEL_SPEC.heightMm} mm · {LABEL_SPEC.labelsPerExcel} labels per Excel · 1 tab (A4)
+              A4 Portrait · 2 × 4 ({PDF_LABEL_SPEC.labelsPerPdf} labels per PDF · {PDF_LABEL_SPEC.widthMm} × {PDF_LABEL_SPEC.heightMm} mm)
             </p>
           </div>
           <button
@@ -130,7 +129,7 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
             </button>
             <span className="text-xs font-mono text-slate-500">
               {selectedBottles.length} bottle{selectedBottles.length === 1 ? '' : 's'} →{' '}
-              {batches.length} Excel file{batches.length === 1 ? '' : 's'}
+              {batches.length} PDF file{batches.length === 1 ? '' : 's'}
             </span>
           </div>
 
@@ -174,11 +173,11 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
             )}
           </div>
 
-          {/* Generated 8-label Excel Files Preview */}
+          {/* Generated 8-label PDF Files Preview */}
           {batches.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-slate-700">
-                Excel Files Ready ({batches.length})
+                PDF Files Ready ({batches.length})
               </p>
               <div className="space-y-1.5">
                 {batches.map((batch) => {
@@ -193,16 +192,16 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
                       className="flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <FileSpreadsheet className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-slate-900 truncate">
                             {batches.length > 1
-                              ? `Excel ${batch.partNumber} of ${batches.length}`
-                              : 'Excel Label Sheet'}{' '}
+                              ? `PDF ${batch.partNumber} of ${batches.length}`
+                              : 'A4 PDF Label Sheet'}{' '}
                             <span className="font-mono text-emerald-700">({rangeLabel})</span>
                           </div>
                           <div className="text-[11px] text-slate-500">
-                            {batch.count} label{batch.count === 1 ? '' : 's'} · 1 tab · 97 × 67.7 mm
+                            {batch.count} label{batch.count === 1 ? '' : 's'} · A4 Portrait (100% scale)
                           </div>
                         </div>
                       </div>
@@ -213,7 +212,7 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
                         className="min-h-[34px] px-3 py-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-white hover:bg-emerald-50 border border-slate-200 disabled:opacity-50 rounded-md whitespace-nowrap shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
-                        {isBusy ? 'Saving...' : 'Download'}
+                        {isBusy ? 'Saving...' : '.pdf'}
                       </button>
                     </div>
                   );
@@ -242,8 +241,8 @@ export function LabelExportModal({ open, title, bottles = [], onClose }) {
             {downloadingKey === 'ALL'
               ? 'Generating...'
               : batches.length > 1
-                ? `Download All (${batches.length} Excel Files)`
-                : 'Download Excel (.xlsx)'}
+                ? `Download All (${batches.length} PDFs)`
+                : 'Download PDF (.pdf)'}
           </button>
         </div>
       </div>

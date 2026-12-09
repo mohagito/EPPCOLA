@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Scale,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { id: 'inventory', label: 'Stock & Bottles', shortLabel: 'Stock', icon: Layers, managerOnly: true, group: 'Operations' },
   { id: 'incoming', label: 'Incoming Stock', shortLabel: 'Incoming', icon: ArrowDownToLine, managerOnly: true, group: 'Operations' },
   { id: 'outgoing', label: 'Consumed Bottles', shortLabel: 'Consumed', icon: ArrowUpFromLine, managerOnly: false, group: 'Operations' },
+  { id: 'adjust', label: 'Stock Adjustment', shortLabel: 'Adjust', icon: Scale, managerOnly: true, group: 'Operations' },
   { id: 'expiration', label: 'Expiration Monitor', shortLabel: 'Expiry', icon: Clock, managerOnly: true, group: 'Monitoring' },
   { id: 'movements', label: 'Movement History', shortLabel: 'History', icon: History, managerOnly: true, group: 'Monitoring' },
   { id: 'references', label: 'References', shortLabel: 'Refs', icon: Package, managerOnly: true, group: 'Administration' },
@@ -33,6 +35,7 @@ const PAGE_TITLES = {
   inventory: 'Stock & Bottles',
   incoming: 'Incoming Stock',
   outgoing: 'Consumed Bottles',
+  adjust: 'Stock Adjustment',
   expiration: 'Expiration Monitor',
   movements: 'Movement History',
   references: 'References',

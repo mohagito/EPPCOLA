@@ -11,6 +11,7 @@ import { OutgoingStockPage } from './pages/OutgoingStockPage.jsx';
 import { ExpirationPage } from './pages/ExpirationPage.jsx';
 import { MovementsPage } from './pages/MovementsPage.jsx';
 import { ReferencesPage } from './pages/ReferencesPage.jsx';
+import { StockAdjustmentPage } from './pages/StockAdjustmentPage.jsx';
 
 const OPERATOR_ALLOWED_PAGES = new Set(['dashboard', 'outgoing']);
 
@@ -64,6 +65,12 @@ function WorkspaceRouter() {
       )}
       {effectivePage === 'outgoing' && (
         <OutgoingStockPage preselectedRefId={navParams.referenceId || ''} />
+      )}
+      {isManager && effectivePage === 'adjust' && (
+        <StockAdjustmentPage
+          preselectedRefId={navParams.referenceId || ''}
+          onNavigate={handleNavigate}
+        />
       )}
       {isManager && effectivePage === 'expiration' && (
         <ExpirationPage onConsumeReference={handleConsumeReference} />

@@ -415,8 +415,8 @@ export async function confirmRemoveExpiredBottles({ count, bottleIds = [] }) {
 
 /**
  * SweetAlert2 success dialog after registering incoming bottles, offering an immediate
- * one-click option to download calibrated 97 × 67.7 mm Excel label sheets (8 labels/file, 1 tab).
- * Returns true if the user clicked "Download Excel Labels".
+ * one-click option to download calibrated A4 PDF label sheets (8 labels per PDF).
+ * Returns true if the user clicked "Download PDF Labels".
  */
 export async function showIncomingRegisteredWithLabelsAlert({
   referenceName,
@@ -429,8 +429,8 @@ export async function showIncomingRegisteredWithLabelsAlert({
     startBottleId === endBottleId ? startBottleId : `${startBottleId} → ${endBottleId}`;
   const filesLabel =
     fileCount === 1
-      ? '1 Excel file (1 tab · 97 × 67.7 mm)'
-      : `${fileCount} Excel files (8 labels/file · 1 tab · 97 × 67.7 mm)`;
+      ? '1 PDF file (A4 · up to 8 labels)'
+      : `${fileCount} PDF files (8 labels per PDF · A4)`;
 
   const result = await Swal.fire({
     ...baseConfig,
@@ -451,13 +451,13 @@ export async function showIncomingRegisteredWithLabelsAlert({
           <strong style="font-family:IBM Plex Mono,monospace; color:#0f172a;">${escapeHtml(rangeText)}</strong>
         </div>
         <div style="display:flex; justify-content:space-between; gap:12px; padding:4px 0;">
-          <span style="color:#64748b;">Label Sheets</span>
+          <span style="color:#64748b;">PDF Labels</span>
           <span style="font-size:12px; color:#0f172a; text-align:right;">${escapeHtml(filesLabel)}</span>
         </div>
       </div>
     `,
     showCancelButton: true,
-    confirmButtonText: fileCount > 1 ? `Download Labels (${fileCount} Excel)` : 'Download Excel Labels',
+    confirmButtonText: fileCount > 1 ? `Download PDF Labels (${fileCount} PDFs)` : 'Download PDF Labels',
     cancelButtonText: 'Done',
   });
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownToLine, Download, FileSpreadsheet } from 'lucide-react';
+import { ArrowDownToLine, Download, FileText, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useWarehouse } from '../context/WarehouseContext.jsx';
 import { registerIncomingBottles } from '../services/warehouseService.js';
@@ -12,11 +12,11 @@ import {
 } from '../utils/dates.js';
 import { formatBottleId } from '../utils/bottleIds.js';
 import {
-  downloadBottleLabelsExcel,
-  downloadSingleLabelExcelBatch,
-  LABEL_SPEC,
-  splitBottlesIntoLabelBatches,
-} from '../utils/excelLabels.js';
+  downloadBottleLabelsPdf,
+  downloadSingleLabelPdfBatch,
+  PDF_LABEL_SPEC,
+  splitBottlesIntoPdfBatches,
+} from '../utils/pdfLabels.js';
 import {
   confirmIncomingBottles,
   showIncomingRegisteredWithLabelsAlert,
@@ -26,7 +26,7 @@ import {
 import { ExpirationStatusLabel } from '../components/StatusIndicator.jsx';
 
 export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
-  const { userProfile } = useAuth();
+  const { userProfile, isManager } = useAuth();
   const { references, countersByRefId, warningThresholdDays, todayStr } = useWarehouse();
 
   const activeReferences = useMemo(() => references.filter((r) => r.active), [references]);
@@ -80,7 +80,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
   }, [productionDate, expirationDate]);
 
   const lastLabelBatches = useMemo(
-    () => (lastReceivedBatch ? splitBottlesIntoLabelBatches(lastReceivedBatch.bottles) : []),
+    () => (lastReceivedBatch ? splitBottlesIntoPdfBatches(lastReceivedBatch.bottles) : []),
     [lastReceivedBatch]
   );
 
@@ -96,9 +96,9 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
     if (!lastReceivedBatch?.bottles?.length || downloadingKey) return;
     setDownloadingKey('ALL');
     try {
-      await downloadBottleLabelsExcel(lastReceivedBatch.bottles);
+      await downloadBottleLabelsPdf(lastReceivedBatch.bottles);
     } catch (error) {
-      await showSystemError('Excel Label Export Failed', error);
+      await showSystemError('PDF Label Export Failed', error);
     } finally {
       setDownloadingKey('');
     }
@@ -108,9 +108,9 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
     if (downloadingKey) return;
     setDownloadingKey(`PART_${batch.partNumber}`);
     try {
-      await downloadSingleLabelExcelBatch(batch);
+      await downloadSingleLabelPdfBatch(batch);
     } catch (error) {
-      await showSystemError('Excel Label Export Failed', error);
+      await showSystemError('PDF Label Export Failed', error);
     } finally {
       setDownloadingKey('');
     }
@@ -168,7 +168,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
       setQuantity('');
       setLastReceivedBatch(result);
 
-      const batches = splitBottlesIntoLabelBatches(result.bottles);
+      const batches = splitBottlesIntoPdfBatches(result.bottles);
       const shouldDownload = await showIncomingRegisteredWithLabelsAlert({
         referenceName: result.referenceName,
         quantity: result.quantity,
@@ -178,7 +178,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
       });
 
       if (shouldDownload && result.bottles?.length > 0) {
-        await downloadBottleLabelsExcel(result.bottles);
+        await downloadBottleLabelsPdf(result.bottles);
       }
     } catch (error) {
       await showSystemError('Incoming Registration Failed', error);
@@ -194,7 +194,19 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
         onSubmit={handleSubmit}
         className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-4 sm:p-8 space-y-5"
       >
-        <h2 className="text-base font-semibold text-slate-900">Incoming Delivery</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-slate-900">Incoming Delivery</h2>
+          {isManager && (
+            <button
+              type="button"
+              onClick={() => onNavigate('adjust', { referenceId: selectedRef?.id || '' })}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-emerald-700 transition-colors whitespace-nowrap"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Adjust Stock
+            </button>
+          )}
+        </div>
 
         {activeReferences.length === 0 ? (
           <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
@@ -236,7 +248,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
                   required
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  placeholder="5"
+                  placeholder="8"
                   className="w-full min-h-[46px] px-3 py-2.5 text-base sm:text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900 focus:outline-none focus:border-emerald-600"
                 />
               </div>
@@ -307,7 +319,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
         )}
       </form>
 
-      {/* Right Column: Live Preview + Recent Delivery Excel Labels */}
+      {/* Right Column: Live Preview + Recent Delivery PDF Labels */}
       <aside className="lg:col-span-5 space-y-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-4">
           <h3 className="text-sm font-semibold text-slate-900">Bottle ID Preview</h3>
@@ -338,11 +350,11 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
               </dd>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-4">
-              <dt className="text-slate-500">Excel Label Files</dt>
+              <dt className="text-slate-500">PDF Label Files</dt>
               <dd className="font-mono text-xs tabular-nums text-slate-700 text-right">
                 {nextIdPreview?.count > 0
-                  ? `${Math.ceil(nextIdPreview.count / LABEL_SPEC.labelsPerExcel)} file${Math.ceil(nextIdPreview.count / LABEL_SPEC.labelsPerExcel) === 1 ? '' : 's'} (8/file · 97×67.7mm)`
-                  : '8 labels / Excel · 1 tab'}
+                  ? `${Math.ceil(nextIdPreview.count / PDF_LABEL_SPEC.labelsPerPdf)} PDF${Math.ceil(nextIdPreview.count / PDF_LABEL_SPEC.labelsPerPdf) === 1 ? '' : 's'} (8 labels/PDF · A4)`
+                  : '8 labels / PDF · A4 Portrait'}
               </dd>
             </div>
             <div className="py-2.5 flex items-center justify-between gap-4">
@@ -390,7 +402,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Excel Labels Ready
+                  PDF Labels Ready
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 truncate">
                   {lastReceivedBatch.referenceName} · {lastReceivedBatch.quantity} bottle
@@ -402,7 +414,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
                 </p>
               </div>
               <span className="text-[11px] font-mono text-emerald-700 shrink-0">
-                97×67.7 mm
+                A4 · 2×4
               </span>
             </div>
 
@@ -419,16 +431,16 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
                     className="flex items-center justify-between gap-2.5 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <FileText className="w-4 h-4 text-emerald-700 shrink-0" />
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-slate-900 truncate">
                           {lastLabelBatches.length > 1
-                            ? `Excel ${batch.partNumber}/${lastLabelBatches.length}`
-                            : 'Excel Labels'}{' '}
+                            ? `PDF ${batch.partNumber}/${lastLabelBatches.length}`
+                            : 'PDF Label Sheet'}{' '}
                           <span className="font-mono text-emerald-700">({rangeLabel})</span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          {batch.count} label{batch.count === 1 ? '' : 's'} · 1 tab
+                          {batch.count} label{batch.count === 1 ? '' : 's'} · Print at 100% scale
                         </div>
                       </div>
                     </div>
@@ -439,7 +451,7 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
                       className="min-h-[34px] px-2.5 py-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-white hover:bg-emerald-50 border border-slate-200 disabled:opacity-50 rounded-md whitespace-nowrap shrink-0"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      {isBusy ? 'Saving...' : '.xlsx'}
+                      {isBusy ? 'Saving...' : '.pdf'}
                     </button>
                   </div>
                 );
@@ -454,11 +466,24 @@ export function IncomingStockPage({ preselectedRefId = '', onNavigate }) {
             >
               <Download className="w-3.5 h-3.5" />
               {downloadingKey === 'ALL'
-                ? 'Generating Excel...'
+                ? 'Generating PDF...'
                 : lastLabelBatches.length > 1
-                  ? `Download All (${lastLabelBatches.length} Excel Files)`
-                  : 'Download Excel Labels (.xlsx)'}
+                  ? `Download All (${lastLabelBatches.length} PDFs)`
+                  : 'Download PDF Labels (.pdf)'}
             </button>
+
+            {isManager && (
+              <button
+                type="button"
+                onClick={() =>
+                  onNavigate('adjust', { referenceId: lastReceivedBatch.referenceId || '' })
+                }
+                className="w-full min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                Made a mistake on this delivery? Fix in Stock Adjustment
+              </button>
+            )}
           </div>
         )}
       </aside>
