@@ -61,18 +61,18 @@ export function Layout({ activePage, onNavigate, children }) {
   const renderSidebarContent = () => (
     <div className="flex flex-col h-full bg-[#0B1324] text-slate-200 select-none">
       {/* Brand mark */}
-      <div className="h-14 sm:h-16 px-5 sm:px-6 flex items-center justify-between border-b border-slate-800/80 shrink-0">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
         <button
           type="button"
           onClick={() => handleSelectPage('dashboard')}
-          className="flex items-center gap-2.5 text-left focus:outline-none min-h-[44px]"
+          className="flex items-center text-left focus:outline-none min-h-[44px]"
+          aria-label="E.P.P. Natur — Go to Dashboard"
         >
-          <span className="w-7 h-7 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-            C
-          </span>
-          <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
-            ColaStock
-          </span>
+          <img
+            src="/assets/aistudio/EPP_NATUR_LOGO_ef7b83ec.webp"
+            alt="E.P.P. Natur"
+            className="h-10 w-auto object-contain block"
+          />
         </button>
         <button
           type="button"
